@@ -4,31 +4,67 @@ A free, bilingual (Hindi + English) accessibility app that helps blind, deaf and
 
 ## Live demo
 
-**https://saathi-nine-sigma.vercel.app**: open it in Chrome on Android and choose **Install app** to add it to your home screen. It works offline after the first visit.
+**https://saathi-nine-sigma.vercel.app**: open it in Chrome on Android and choose **Install app** to add it to your home screen. Talk works offline after the first visit. Listen needs the internet and Google Chrome (see [Listen mode: limits](#listen-mode-limits)).
 
 <img src="docs/qr.png" alt="QR code that opens https://saathi-nine-sigma.vercel.app" width="200">
 
 Scan with your phone camera to open the app.
 
-## Features so far: Talk mode
+## Features so far
 
-<!-- Screenshot placeholder: add docs/screenshots/talk-hi.png and docs/screenshots/talk-en.png, then replace this comment with:
-<img src="docs/screenshots/talk-hi.png" alt="Talk mode in Hindi" width="300"> <img src="docs/screenshots/talk-en.png" alt="Talk mode in English" width="300">
+Two modes, switched with the **Talk | Listen** tabs under the header. The app remembers the last one used.
+
+<!-- Screenshot placeholder: add docs/screenshots/talk-hi.png and docs/screenshots/listen-hi.png, then replace this comment with:
+<img src="docs/screenshots/talk-hi.png" alt="Talk mode in Hindi" width="300"> <img src="docs/screenshots/listen-hi.png" alt="Listen mode showing live Hindi captions" width="300">
 -->
-_Screenshot coming soon._
+_Screenshots coming soon._
+
+### Talk: for people who cannot speak
 
 - **Type and speak:** type a message and the phone says it aloud, in a Hindi (hi-IN) or English (en-IN) voice matching the script you typed.
 - **12 quick phrases:** one tap says common needs like "Please help me", "I need water" or "Emergency! Please call 112".
 - **Show big:** shows your message full-screen in huge yellow-on-black letters, for someone across a counter to read.
-- **One language switch:** "English | हिन्दी" changes the whole app, the phrases and the voice. It starts in Hindi if your phone is in Hindi and remembers your choice.
 - **Missing-voice help:** if the phone has no Hindi or English voice installed, the app tells you how to add one.
-- **Installable and offline:** a PWA that works without internet once it's opened, with no account and no tracking.
+
+### Listen: live captions for deaf and hard-of-hearing people
+
+- **Live captions:** what people nearby say appears as very large text as they speak, in Hindi or English (following the language switch).
+- **Easy to follow:** finished lines are bright white, the line still being spoken is dimmed and in italics, and the view scrolls to the newest line.
+- **Keeps listening:** Chrome stops listening after a silence, so Saathi restarts it on its own until you press Stop. The screen stays on while it listens.
+- **Caption size slider:** text from 24px to 96px, remembered for next time.
+- **Clear and Copy:** wipe the captions or copy them to paste elsewhere.
+- **Clear messages:** explains what to do if the microphone is blocked or the browser can't do speech recognition.
+
+#### Listen mode: limits
+
+- **Needs internet:** Listen uses Chrome's built-in speech recognition, which runs on Google's servers, so your microphone audio is sent to Google while listening. Without internet, Listen shows a message and stops.
+- **Chrome only:** works in Google Chrome on Android and desktop. It does not work in Firefox or in most iPhone browsers; there the app says to open it in Chrome.
+- A future version will add on-device or self-hosted recognition (faster-whisper) so audio does not have to leave your control.
+
+### Everywhere
+
+- **One language switch:** "English | हिन्दी" changes the whole app, the phrases, the voice and the caption language. It starts in Hindi if your phone is in Hindi and remembers your choice.
+- **Installable:** a PWA you can add to your home screen, with no account. Talk mode stays fully offline once installed; Listen needs the internet (see above).
+
+## Privacy
+
+**Stays on your phone**
+- Everything you type in Talk. It is never sent anywhere.
+- Talk's spoken voice: Saathi uses a voice installed on your phone. It falls back to an online voice only if no installed voice exists for that language (this can happen in desktop Chrome).
+- Your settings (language, last mode, caption size), saved in the browser's local storage.
+- Captions are kept only on screen while the app is open; Saathi does not save them. Copy puts them on your clipboard only when you tap it.
+
+**Leaves your phone**
+- **Listen mode audio:** while Listen is on (the red "Stop listening" button is showing), Chrome sends your microphone audio to Google's speech service and gets text back. This is covered by Google's privacy policy, not Saathi's. Listening stops when you press Stop or switch to Talk.
+- **Loading the app:** the app is hosted on Vercel, which, like any web host, sees standard request details (such as IP address) when the app's files are downloaded. After the first visit the installed app loads from your phone.
+
+**Saathi itself has** no accounts, no analytics, no ads, no cookies and no server of its own. All fonts and icons are bundled, so the app makes no other third-party requests.
 
 ## Tech stack
 
 - **Frontend:** React, Vite, Tailwind CSS v4
 - **PWA:** vite-plugin-pwa (service worker and manifest)
-- **Speech:** Web Speech API (built into the browser, runs on the phone)
+- **Speech:** Web Speech API: speech synthesis for Talk (on-device voices) and speech recognition for Listen (Chrome's built-in service on Google's servers, free, needs internet)
 - **Font:** Noto Sans Devanagari (bundled, so Hindi works offline)
 - **Hosting:** Vercel
 - **Planned:** Tesseract.js (OCR); a FastAPI backend with faster-whisper (speech-to-text) and IndicTrans2 (Indian-language translation)
@@ -55,8 +91,8 @@ To try it on your phone over Wi-Fi, run `npm run dev -- --host` and open the net
 
 ## Roadmap
 
-- **Listen:** live captions of nearby speech for deaf users.
-- **Read:** point the camera at text (signs, bills, medicine labels) and hear it read aloud.
-- **Translation:** translate between Hindi, English and other Indian languages.
-- **Video subtitles:** generate Hindi or English subtitles for videos.
-- **Conversation mode:** a split screen where a deaf or mute user types and a hearing person speaks, each seeing the other's words.
+- [x] **Listen:** live captions of nearby speech for deaf users. _Done in v0.1._
+- [ ] **Read:** point the camera at text (signs, bills, medicine labels) and hear it read aloud.
+- [ ] **Translation:** translate between Hindi, English and other Indian languages.
+- [ ] **Video subtitles:** generate Hindi or English subtitles for videos.
+- [ ] **Conversation mode:** a split screen where a deaf or mute user types and a hearing person speaks, each seeing the other's words.

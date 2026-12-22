@@ -23,6 +23,9 @@ export function textLang(text, fallback) {
   return /[\u0900-\u097F]/.test(text) ? 'hi' : 'en'
 }
 
+// Fill {name} placeholders: fmt(t.modes.selected, { mode: t.modes.listen }).
+export const fmt = (str, vars) => str.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m)
+
 // A phrase is either a string or { text, say }.
 export const phraseText = (p) => (typeof p === 'string' ? p : p.text)
 export const phraseSay = (p) => (typeof p === 'string' ? p : p.say)

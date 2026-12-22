@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "check": "node scripts/check-i18n.mjs",
+    "build": "node scripts/check-i18n.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

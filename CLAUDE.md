@@ -9,7 +9,9 @@ Accessibility PWA for blind, deaf and mute users in India.
 
 ## Modes
 - **Talk** (built): type text, speak it aloud, 12 quick phrases, "Show big" full-screen text.
-- Planned: Listen (live captions), Read (camera OCR), more.
+- **Listen** (built): live captions with Web Speech recognition (continuous + interim, auto-restart after Chrome's silence timeout, size slider, Clear/Copy). Needs internet in Chrome.
+- Planned: Read (camera OCR), Translation, Video subtitles, Conversation mode.
+- Adding a mode: add its id to `MODES` in `src/components/ModeTabs.jsx`, a `modes.<id>` label in both i18n files, and a `tabpanel` in `App.jsx`. Modes stay mounted (hidden), so a mode that uses the mic or camera must stop when its `active` prop goes false.
 
 ## Rules (must follow for every change)
 1. **Large, high-contrast UI.** Black/near-black background, white or yellow text. Base font ≥ 20px. Never convey meaning by colour alone.
@@ -23,17 +25,20 @@ Accessibility PWA for blind, deaf and mute users in India.
    - Default: Hindi if the phone's language starts with `hi`, else English; the choice is saved in `localStorage` (`saathi.lang`). `<html lang>` follows it.
    - Any element whose text may be in the other language (user-typed text, OCR or caption output, language names) gets its own `lang` attribute; for free text use `textLang(text, lang)`.
    - Hindi strings are Devanagari only, never Latin-script English words, so TalkBack's Hindi voice reads them correctly. Prefer plain everyday Hindi; keep wording gender-neutral where the speaker's gender is unknown (e.g. "मैं बोलने में असमर्थ हूँ").
+   - Strings with variable parts use `{name}` placeholders filled with `fmt(str, vars)`; both languages must use the same placeholders.
    - Numbers that must be read digit by digit (phone numbers like 112) use a phrase `{ text, say }` pair.
    - Devanagari renders in bundled Noto Sans Devanagari at the same font size as English; don't shrink Hindi text.
 
 ## Commands
 - `npm run dev` — dev server
-- `npm run build` — production build (generates service worker)
+- `npm run check` — i18n checks: same keys and placeholders in both languages, no Latin letters in Hindi, no hard-coded text in `.jsx`
+- `npm run build` — runs `check`, then the production build (generates service worker). Vercel runs this too, so a failing check blocks the deploy
 - `npm run preview` — serve the build
 
 ## Layout
 - `src/modes/` — one component per mode
 - `src/components/` — shared UI
 - `src/i18n/` — `en.js`, `hi.js` (all text, same keys) and `index.jsx` (provider, `useI18n`, `textLang`)
-- `src/lib/` — browser API wrappers (speech, etc.)
+- `src/lib/` — browser API wrappers (`speech.js` synthesis, `recognition.js` speech-to-text)
+- `scripts/check-i18n.mjs` — the i18n checks
 - `public/` — icons (`icon.svg`, `icon-192.png`, `icon-512.png`)

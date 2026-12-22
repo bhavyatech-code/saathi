@@ -28,3 +28,35 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Big, high-contrast slider: 12px track, 40px thumb (the input itself is 48px tall for touch) */
+input[type="range"] {
+  appearance: none;
+  background: transparent;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 9999px;
+  background: #6b7280;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  margin-top: -14px;
+  border-radius: 9999px;
+  background: #ffd60a;
+  border: 4px solid #fff;
+}
+input[type="range"]::-moz-range-track {
+  height: 12px;
+  border-radius: 9999px;
+  background: #6b7280;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: #ffd60a;
+  border: 4px solid #fff;
+}

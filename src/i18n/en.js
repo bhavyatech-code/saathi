@@ -7,6 +7,14 @@ export default {
   appName: 'Saathi',
   tagline: 'Your accessibility companion',
 
+  // Mode tabs under the header. {mode} is filled in with the tab name.
+  modes: {
+    label: 'Modes',
+    talk: 'Talk',
+    listen: 'Listen',
+    selected: '{mode} selected',
+  },
+
   talk: {
     heading: 'Talk',
     inputLabel: 'Type what you want to say',
@@ -25,6 +33,30 @@ export default {
       en: 'No English voice found on this phone. Open phone Settings, search for Text-to-speech, and install English voice data.',
       hi: 'No Hindi voice found on this phone. Open phone Settings, search for Text-to-speech, and install Hindi voice data.',
     },
+  },
+
+  // Listen mode: live captions. {start} is filled in with the Start listening button's label.
+  listen: {
+    heading: 'Listen',
+    start: 'Start listening',
+    stop: 'Stop listening',
+    clear: 'Clear',
+    copy: 'Copy',
+    listening: 'Listening…',
+    stopped: 'Stopped listening',
+    cleared: 'Captions cleared',
+    copied: 'Captions copied',
+    copyFailed: 'Could not copy',
+    captionsLabel: 'Captions',
+    empty: 'Tap “{start}”. What people say will appear here.',
+    sizeLabel: 'Caption size',
+    unsupported: 'Live captions do not work in this browser. Please open Saathi in Google Chrome.',
+    micDenied:
+      'Microphone access is blocked. In Chrome, tap the lock icon next to the web address, allow Microphone, then tap “{start}” again.',
+    noMic: 'No microphone found on this device.',
+    network: 'Live captions need the internet. Check that you are online, then tap “{start}” again.',
+    langUnsupported: 'This device cannot recognise speech in this language.',
+    error: 'Listening stopped because of a problem. Tap “{start}” to try again.',
   },
 
   bigView: {
