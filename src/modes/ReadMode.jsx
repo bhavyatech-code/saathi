@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { fmt, textLang, useI18n } from '../i18n'
 import { cleanOcrText, getOcrWorker, preprocessPhoto, setOcrLogger, terminateOcrWorker } from '../lib/ocr'
+import { assessWords, wordsFromBlocks } from '../lib/ocrQuality'
 import { isSpeechSupported, loadVoices, speak, stopSpeaking } from '../lib/speech'
 
 const btn = 'min-h-14 min-w-12 rounded-2xl border-4 px-5 text-xl font-bold disabled:opacity-40'
 const RATE_KEY = 'saathi.readRate'
 const AUTO_KEY = 'saathi.autoRead'
 const RATE = { min: 0.5, max: 2, step: 0.1, initial: 1 }
-// Tesseract's mean word confidence, 0–100. Below UNREADABLE the guess is hidden and not spoken;
-// between UNREADABLE and LOW_CONFIDENCE it is shown and spoken after a warning.
+// Tesseract's mean word confidence, 0–100. Below UNREADABLE (or if ocrQuality finds mostly gibberish)
+// the guess is hidden and not spoken; between UNREADABLE and LOW_CONFIDENCE it is shown and spoken after a warning.
 const UNREADABLE = 30
 const LOW_CONFIDENCE = 60
 
@@ -94,9 +95,12 @@ export default function ReadMode({ active }) {
     try {
       const [worker, canvas] = await Promise.all([getOcrWorker(), preprocessPhoto(file)])
       setEngine('ready')
-      const { data } = await worker.recognize(canvas)
+      const { data } = await worker.recognize(canvas, {}, { text: true, blocks: true }) // blocks give per-word confidence
       const raw = cleanOcrText(data.text || '')
-      const q = !raw ? 'none' : data.confidence < UNREADABLE ? 'unclear' : data.confidence < LOW_CONFIDENCE ? 'low' : 'ok'
+      const { gibberish } = assessWords(wordsFromBlocks(data.blocks))
+      const q = !raw ? 'none'
+        : data.confidence < UNREADABLE || gibberish ? 'unclear'
+        : data.confidence < LOW_CONFIDENCE ? 'low' : 'ok'
       const found = q === 'unclear' ? '' : raw // too unreliable to show or speak
       setText(found)
       setQuality(q)
