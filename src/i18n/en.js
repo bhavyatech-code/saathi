@@ -1,0 +1,47 @@
+// English UI text. Every key here must also exist in hi.js (checked in dev by i18n/index.jsx).
+export default {
+  languageName: 'English', // shown on the language switch, always in its own language
+  languageChanged: 'English selected',
+  languageSwitchLabel: 'Language',
+
+  appName: 'Saathi',
+  tagline: 'Your accessibility companion',
+
+  talk: {
+    heading: 'Talk',
+    inputLabel: 'Type what you want to say',
+    placeholder: 'Type here…',
+    speak: 'Speak',
+    stop: 'Stop',
+    showBig: 'Show big',
+    clear: 'Clear',
+    phrasesHeading: 'Quick phrases',
+    speaking: 'Speaking',
+    cleared: 'Text cleared',
+    emptyText: 'Type something first.',
+    noSpeech: 'This browser cannot speak text aloud.',
+    noVoice:
+      'No English voice found on this phone. Open phone Settings, search for Text-to-speech, and install English voice data.',
+  },
+
+  bigView: {
+    label: 'Big text view',
+    close: 'Close',
+  },
+
+  // Quick phrases. A phrase may be { text, say } when it should be spoken differently from how it is shown.
+  phrases: {
+    hello: 'Hello',
+    thanks: 'Thank you',
+    yes: 'Yes',
+    no: 'No',
+    help: 'Please help me',
+    cantSpeak: 'I cannot speak. Please read what I type.',
+    water: 'I need water',
+    toilet: 'Where is the toilet?',
+    price: 'How much does this cost?',
+    wait: 'Please wait a moment',
+    doctor: 'I need a doctor',
+    emergency: { text: 'Emergency! Please call 112', say: 'Emergency! Please call 1 1 2' },
+  },
+}

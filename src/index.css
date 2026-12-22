@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+html {
+  font-size: 20px; /* large base size: 1rem = 20px */
+  background: #000;
+  color: #fff;
+}
+
+body {
+  margin: 0;
+  /* Latin uses the system font; Devanagari falls back to bundled Noto Sans Devanagari
+     at the same font-size, so both languages are the same size. */
+  font-family: system-ui, "Noto Sans Devanagari Variable", "Noto Sans Devanagari", sans-serif;
+  line-height: 1.4;
+}
+
+/* Devanagari has tall vowel marks above and below the line: give them room so they are not clipped */
+:lang(hi) {
+  line-height: 1.6;
+}
+
+/* Thick, obvious focus ring for keyboard and switch users */
+:focus-visible {
+  outline: 4px solid #ffd60a;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
