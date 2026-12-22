@@ -20,8 +20,11 @@ export default {
     cleared: 'Text cleared',
     emptyText: 'Type something first.',
     noSpeech: 'This browser cannot speak text aloud.',
-    noVoice:
-      'No English voice found on this phone. Open phone Settings, search for Text-to-speech, and install English voice data.',
+    // Shown in the UI language, one per missing voice (switch language or typed text's language)
+    noVoice: {
+      en: 'No English voice found on this phone. Open phone Settings, search for Text-to-speech, and install English voice data.',
+      hi: 'No Hindi voice found on this phone. Open phone Settings, search for Text-to-speech, and install Hindi voice data.',
+    },
   },
 
   bigView: {

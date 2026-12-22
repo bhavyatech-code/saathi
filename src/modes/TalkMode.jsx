@@ -33,15 +33,17 @@ export default function TalkMode() {
   }
 
   const closeBig = useCallback(() => setShowBig(false), [])
-  const noVoice = voices.length > 0 && !pickVoice(voices, lang)
+  // Voices this screen may use: the switch's (phrases) and the typed text's (Speak). Hint for each one missing.
+  const missingVoices = voices.length === 0 ? [] :
+    [...new Set([lang, textLang(text, lang)])].filter((l) => !pickVoice(voices, l))
 
   return (
     <section aria-labelledby="talk-heading" className="flex flex-col gap-6">
       <h2 id="talk-heading" className="text-3xl font-bold">{t.talk.heading}</h2>
 
-      {noVoice && (
-        <p className="rounded-xl border-2 border-yellow-300 p-3 text-lg">{t.talk.noVoice}</p>
-      )}
+      {missingVoices.map((l) => (
+        <p key={l} className="rounded-xl border-2 border-yellow-300 p-3 text-lg">{t.talk.noVoice[l]}</p>
+      ))}
 
       {/* Text box: lang follows the script typed (Devanagari → hi, Latin → en); Speak uses the same voice */}
       <div className="flex flex-col gap-2">
