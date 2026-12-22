@@ -36,6 +36,7 @@ Accessibility PWA for blind, deaf and mute users in India.
 ## Commands
 - `npm run dev` — copies the Tesseract worker/cores into `public/tesseract/`, then starts the dev server
 - `npm run check` — i18n checks: same keys and placeholders in both languages, no Latin letters in Hindi, no hard-coded text in `.jsx`
+- `npm test` — Vitest unit tests (`src/**/*.test.js`): `ocrQuality` word rules and thresholds, `textLang`. Add tests with any change to these rules
 - `npm run build` — runs `check`, then the production build (generates service worker). Vercel runs this too, so a failing check blocks the deploy
 - `npm run preview` — serve the build
 
@@ -44,6 +45,7 @@ Accessibility PWA for blind, deaf and mute users in India.
 - `src/components/` — shared UI
 - `src/i18n/` — `en.js`, `hi.js` (all text, same keys) and `index.jsx` (provider, `useI18n`, `textLang`)
 - `src/lib/` — browser API wrappers (`speech.js` synthesis, chunked for long text; `recognition.js` speech-to-text; `ocr.js` Tesseract + photo preprocessing)
+- `.github/workflows/tests.yml` — CI: `npm ci`, `npm run check`, `npm test` on every push and PR
 - `scripts/check-i18n.mjs` — the i18n checks; `scripts/copy-tesseract.mjs` — copies OCR worker/cores into `public/`
 - `public/tesseract/lang/` — committed OCR language models (see `SOURCE.md` there)
 - `public/` — icons (`icon.svg`, `icon-192.png`, `icon-512.png`)

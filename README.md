@@ -1,5 +1,7 @@
 # Saathi · साथी
 
+[![tests](https://github.com/bhavyatech-code/saathi/actions/workflows/tests.yml/badge.svg)](https://github.com/bhavyatech-code/saathi/actions/workflows/tests.yml)
+
 A free, bilingual (Hindi + English) accessibility app that helps blind, deaf and mute people in India communicate.
 
 ## Live demo
@@ -81,6 +83,7 @@ _Screenshots coming soon._
 - **OCR:** Tesseract.js 7 with the "fast" English and Hindi models from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast), all self-hosted. They're loaded only when Read opens and cached by the service worker at runtime.
 - **Font:** Noto Sans Devanagari (bundled, so Hindi works offline)
 - **Hosting:** Vercel
+- **Tests:** Vitest, run by GitHub Actions on every push
 - **Planned:** a FastAPI backend with faster-whisper (speech-to-text) and IndicTrans2 (Indian-language translation)
 
 ## Accessibility rules
@@ -100,6 +103,8 @@ git clone https://github.com/bhavyatech-code/saathi.git && cd saathi
 npm install
 npm run dev
 ```
+
+Run `npm test` for the unit tests and `npm run check` for the Hindi/English text checks. GitHub Actions runs both on every push.
 
 To try it on your phone over Wi-Fi, run `npm run dev -- --host` and open the network address it prints.
 
