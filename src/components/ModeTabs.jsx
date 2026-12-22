@@ -1,9 +1,9 @@
 import { useRef } from 'react'
 import { fmt, useI18n } from '../i18n'
 
-export const MODES = ['talk', 'listen']
+export const MODES = ['talk', 'listen', 'read']
 
-// "Talk | Listen" tabs (ARIA tabs pattern). TalkBack reads "Listen, tab, 2 of 2, selected";
+// "Talk | Listen | Read" tabs (ARIA tabs pattern). TalkBack reads "Listen, tab, 2 of 3, selected";
 // arrow keys, Home and End move between tabs for keyboard and switch users.
 export default function ModeTabs({ mode, onChange }) {
   const { t, announce } = useI18n()
@@ -26,7 +26,7 @@ export default function ModeTabs({ mode, onChange }) {
   }
 
   return (
-    <div role="tablist" aria-label={t.modes.label} onKeyDown={onKeyDown} className="grid grid-cols-2 gap-3">
+    <div role="tablist" aria-label={t.modes.label} onKeyDown={onKeyDown} className="grid grid-cols-3 gap-3">
       {MODES.map((m) => (
         <button
           key={m}

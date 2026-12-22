@@ -31,7 +31,8 @@ for (const [k, v] of H) {
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]))
 for (const file of walk('src').filter((f) => f.endsWith('.jsx'))) {
   readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-    if (/>\s*[A-Za-z\u0900-\u097F][^<>{}]*</.test(line) || /(aria-label|placeholder|title|alt)="[^"]*[A-Za-z\u0900-\u097F]/.test(line))
+    // A tag's closing '>' directly follows a name, quote, } or / (a comparison like "a > b" has a space before it).
+    if (/(?<=[\w"'}/])>\s*[A-Za-z\u0900-\u097F][^<>{}]*</.test(line) || /(aria-label|placeholder|title|alt)="[^"]*[A-Za-z\u0900-\u097F]/.test(line))
       problems.push(`hard-coded text? ${file}:${i + 1}: ${line.trim()}`)
   })
 }

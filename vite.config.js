@@ -13,6 +13,20 @@ export default defineConfig({
       workbox: {
         // also cache the Devanagari font and icons so the app works fully offline
         globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
+        // Read mode's OCR files (~7 MB a phone downloads: worker, one core, eng + hin models) are NOT precached,
+        // so installing the app stays light. They are cached the first time Read mode loads them.
+        globIgnores: ['tesseract/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/tesseract/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'saathi-ocr',
+              expiration: { maxEntries: 10 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
       manifest: {
         name: 'Saathi साथी',

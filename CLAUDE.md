@@ -10,7 +10,11 @@ Accessibility PWA for blind, deaf and mute users in India.
 ## Modes
 - **Talk** (built): type text, speak it aloud, 12 quick phrases, "Show big" full-screen text.
 - **Listen** (built): live captions with Web Speech recognition (continuous + interim, auto-restart after Chrome's silence timeout, size slider, Clear/Copy). Needs internet in Chrome.
-- Planned: Read (camera OCR), Translation, Video subtitles, Conversation mode.
+- **Read** (built): photo → on-device OCR (Tesseract.js, `eng+hin`, LSTM, fast models) → large editable text → speech. Auto-read on by default, speed slider, low-confidence warning (mean confidence < 60).
+  - Tesseract is lazy-loaded (`import('tesseract.js')`) when the Read tab first opens. Worker, cores and models are self-hosted under `/tesseract/` and **not precached**: Workbox `globIgnores` + a `CacheFirst` runtime cache (`saathi-ocr`), so the install stays light and Read works offline after first use.
+  - `public/tesseract/lang/*.traineddata.gz` (tessdata_fast, gzipped) are committed; `worker.min.js` and `core/` are copied from node_modules by `scripts/copy-tesseract.mjs` (runs before dev and build) and git-ignored.
+  - Photos never leave the phone. Don't add any upload or server OCR without updating the README Privacy section.
+- Planned: Translation, Video subtitles, Conversation mode.
 - Adding a mode: add its id to `MODES` in `src/components/ModeTabs.jsx`, a `modes.<id>` label in both i18n files, and a `tabpanel` in `App.jsx`. Modes stay mounted (hidden), so a mode that uses the mic or camera must stop when its `active` prop goes false.
 
 ## Rules (must follow for every change)
@@ -23,14 +27,14 @@ Accessibility PWA for blind, deaf and mute users in India.
    - One language switch in the header controls UI text, content (phrases) and the voice for app-provided text (`hi-IN` / `en-IN`). No per-mode language toggles.
    - User-typed (or other free) text is spoken in the voice matching its script, whatever the switch says: `textLang(text, lang)` → Devanagari = `hi-IN`, Latin = `en-IN`.
    - Default: Hindi if the phone's language starts with `hi`, else English; the choice is saved in `localStorage` (`saathi.lang`). `<html lang>` follows it.
-   - Any element whose text may be in the other language (user-typed text, OCR or caption output, language names) gets its own `lang` attribute; for free text use `textLang(text, lang)`.
+   - Any element whose text may be in the other language (user-typed text, OCR or caption output, language names) gets its own `lang` attribute; for free text use `textLang(text, lang)` (majority script: more Devanagari than Latin letters → `hi`).
    - Hindi strings are Devanagari only, never Latin-script English words, so TalkBack's Hindi voice reads them correctly. Prefer plain everyday Hindi; keep wording gender-neutral where the speaker's gender is unknown (e.g. "मैं बोलने में असमर्थ हूँ").
    - Strings with variable parts use `{name}` placeholders filled with `fmt(str, vars)`; both languages must use the same placeholders.
    - Numbers that must be read digit by digit (phone numbers like 112) use a phrase `{ text, say }` pair.
    - Devanagari renders in bundled Noto Sans Devanagari at the same font size as English; don't shrink Hindi text.
 
 ## Commands
-- `npm run dev` — dev server
+- `npm run dev` — copies the Tesseract worker/cores into `public/tesseract/`, then starts the dev server
 - `npm run check` — i18n checks: same keys and placeholders in both languages, no Latin letters in Hindi, no hard-coded text in `.jsx`
 - `npm run build` — runs `check`, then the production build (generates service worker). Vercel runs this too, so a failing check blocks the deploy
 - `npm run preview` — serve the build
@@ -39,6 +43,7 @@ Accessibility PWA for blind, deaf and mute users in India.
 - `src/modes/` — one component per mode
 - `src/components/` — shared UI
 - `src/i18n/` — `en.js`, `hi.js` (all text, same keys) and `index.jsx` (provider, `useI18n`, `textLang`)
-- `src/lib/` — browser API wrappers (`speech.js` synthesis, `recognition.js` speech-to-text)
-- `scripts/check-i18n.mjs` — the i18n checks
+- `src/lib/` — browser API wrappers (`speech.js` synthesis, chunked for long text; `recognition.js` speech-to-text; `ocr.js` Tesseract + photo preprocessing)
+- `scripts/check-i18n.mjs` — the i18n checks; `scripts/copy-tesseract.mjs` — copies OCR worker/cores into `public/`
+- `public/tesseract/lang/` — committed OCR language models (see `SOURCE.md` there)
 - `public/` — icons (`icon.svg`, `icon-192.png`, `icon-512.png`)

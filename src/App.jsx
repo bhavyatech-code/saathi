@@ -4,6 +4,7 @@ import LanguageSwitch from './components/LanguageSwitch'
 import ModeTabs, { MODES } from './components/ModeTabs'
 import TalkMode from './modes/TalkMode'
 import ListenMode from './modes/ListenMode'
+import ReadMode from './modes/ReadMode'
 
 const MODE_KEY = 'saathi.mode'
 
@@ -43,6 +44,9 @@ export default function App() {
         </div>
         <div role="tabpanel" id="panel-listen" aria-labelledby="tab-listen" hidden={mode !== 'listen'}>
           <ListenMode active={mode === 'listen'} />
+        </div>
+        <div role="tabpanel" id="panel-read" aria-labelledby="tab-read" hidden={mode !== 'read'}>
+          <ReadMode active={mode === 'read'} />
         </div>
       </main>
     </div>

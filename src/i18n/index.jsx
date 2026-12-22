@@ -16,11 +16,14 @@ function initialLang() {
   return phone.toLowerCase().startsWith('hi') ? 'hi' : 'en'
 }
 
-// Language of a piece of free text, by script: any Devanagari means Hindi.
-// Put the result in a `lang` attribute so TalkBack picks the matching voice.
+// Language of a piece of free text, by its main script: more Devanagari than Latin letters means Hindi.
+// (Majority, not "any", so a stray misread Devanagari mark in English OCR text doesn't switch the voice.)
+// Put the result in a `lang` attribute so TalkBack picks the matching voice, and use it to pick the speech voice.
 export function textLang(text, fallback) {
-  if (!text?.trim()) return fallback
-  return /[\u0900-\u097F]/.test(text) ? 'hi' : 'en'
+  const dev = text?.match(/[\u0900-\u097F]/g)?.length ?? 0
+  const latin = text?.match(/[A-Za-z]/g)?.length ?? 0
+  if (!dev && !latin) return fallback
+  return dev >= latin ? 'hi' : 'en'
 }
 
 // Fill {name} placeholders: fmt(t.modes.selected, { mode: t.modes.listen }).

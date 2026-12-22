@@ -4,7 +4,7 @@ A free, bilingual (Hindi + English) accessibility app that helps blind, deaf and
 
 ## Live demo
 
-**https://saathi-nine-sigma.vercel.app**: open it in Chrome on Android and choose **Install app** to add it to your home screen. Talk works offline after the first visit. Listen needs the internet and Google Chrome (see [Listen mode: limits](#listen-mode-limits)).
+**https://saathi-nine-sigma.vercel.app**: open it in Chrome on Android and choose **Install app** to add it to your home screen. Talk works offline after the first visit, and Read works offline after its first use. Listen needs the internet and Google Chrome (see [Listen mode: limits](#listen-mode-limits)).
 
 <img src="docs/qr.png" alt="QR code that opens https://saathi-nine-sigma.vercel.app" width="200">
 
@@ -12,7 +12,7 @@ Scan with your phone camera to open the app.
 
 ## Features so far
 
-Two modes, switched with the **Talk | Listen** tabs under the header. The app remembers the last one used.
+Three modes, switched with the **Talk | Listen | Read** tabs under the header. The app remembers the last one used.
 
 <!-- Screenshot placeholder: add docs/screenshots/talk-hi.png and docs/screenshots/listen-hi.png, then replace this comment with:
 <img src="docs/screenshots/talk-hi.png" alt="Talk mode in Hindi" width="300"> <img src="docs/screenshots/listen-hi.png" alt="Listen mode showing live Hindi captions" width="300">
@@ -41,22 +41,34 @@ _Screenshots coming soon._
 - **Chrome only:** works in Google Chrome on Android and desktop. It does not work in Firefox or in most iPhone browsers; there the app says to open it in Chrome.
 - A future version will add on-device or self-hosted recognition (faster-whisper) so audio does not have to leave your control.
 
+### Read: photo to voice, for blind and low-vision people
+
+- **Take a photo or pick one:** a big "Take photo" button opens the back camera; "Choose from gallery" uses an existing photo.
+- **Reads Hindi and English text on the phone:** signs, bills, medicine strips and pages are read with Tesseract.js. The photo never leaves the phone.
+- **Cleans up the photo first:** large photos are scaled down, turned grayscale and given more contrast, which helps with dim or faded text.
+- **Reads aloud automatically:** "Read aloud automatically" is on by default, so the text is spoken as soon as it's found, with no button to find. The voice follows the script found (Hindi or English).
+- **Progress and honesty:** a progress bar, with "Reading… 40%" announced to TalkBack. If the result looks unreliable it says "Text may be wrong. Try a brighter, closer photo."
+- **Large, editable text:** fix a misread word, then Read aloud, Stop or Copy, with a reading-speed slider (0.5× to 2×).
+- **Works offline after first use:** the reading engine and the Hindi and English models (about 7 MB) download from Saathi's own site the first time Read opens, then stay on the phone.
+
 ### Everywhere
 
 - **One language switch:** "English | हिन्दी" changes the whole app, the phrases, the voice and the caption language. It starts in Hindi if your phone is in Hindi and remembers your choice.
-- **Installable:** a PWA you can add to your home screen, with no account. Talk mode stays fully offline once installed; Listen needs the internet (see above).
+- **Installable:** a PWA you can add to your home screen, with no account. Talk stays fully offline once installed and Read after its first use; Listen needs the internet (see above).
 
 ## Privacy
 
 **Stays on your phone**
 - Everything you type in Talk. It is never sent anywhere.
+- **Photos in Read mode never leave your phone.** Text recognition (OCR) runs on the phone itself. Saathi does not upload or save your photos, and the photo and its text are gone when you close the app (unless you copy the text).
 - Talk's spoken voice: Saathi uses a voice installed on your phone. It falls back to an online voice only if no installed voice exists for that language (this can happen in desktop Chrome).
-- Your settings (language, last mode, caption size), saved in the browser's local storage.
+- Your settings (language, last mode, caption size, reading speed, auto-read), saved in the browser's local storage.
+- Read mode's engine and language files, stored in the browser's cache after the first download so Read works offline.
 - Captions are kept only on screen while the app is open; Saathi does not save them. Copy puts them on your clipboard only when you tap it.
 
 **Leaves your phone**
 - **Listen mode audio:** while Listen is on (the red "Stop listening" button is showing), Chrome sends your microphone audio to Google's speech service and gets text back. This is covered by Google's privacy policy, not Saathi's. Listening stops when you press Stop or switch to Talk.
-- **Loading the app:** the app is hosted on Vercel, which, like any web host, sees standard request details (such as IP address) when the app's files are downloaded. After the first visit the installed app loads from your phone.
+- **Loading the app:** the app (and, once, Read mode's reading files) is hosted on Vercel, which, like any web host, sees standard request details (such as IP address) when the app's files are downloaded. After the first visit the installed app loads from your phone.
 
 **Saathi itself has** no accounts, no analytics, no ads, no cookies and no server of its own. All fonts and icons are bundled, so the app makes no other third-party requests.
 
@@ -65,9 +77,10 @@ _Screenshots coming soon._
 - **Frontend:** React, Vite, Tailwind CSS v4
 - **PWA:** vite-plugin-pwa (service worker and manifest)
 - **Speech:** Web Speech API: speech synthesis for Talk (on-device voices) and speech recognition for Listen (Chrome's built-in service on Google's servers, free, needs internet)
+- **OCR:** Tesseract.js 7 with the "fast" English and Hindi models from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast), all self-hosted. They're loaded only when Read opens and cached by the service worker at runtime.
 - **Font:** Noto Sans Devanagari (bundled, so Hindi works offline)
 - **Hosting:** Vercel
-- **Planned:** Tesseract.js (OCR); a FastAPI backend with faster-whisper (speech-to-text) and IndicTrans2 (Indian-language translation)
+- **Planned:** a FastAPI backend with faster-whisper (speech-to-text) and IndicTrans2 (Indian-language translation)
 
 ## Accessibility rules
 
@@ -92,7 +105,7 @@ To try it on your phone over Wi-Fi, run `npm run dev -- --host` and open the net
 ## Roadmap
 
 - [x] **Listen:** live captions of nearby speech for deaf users. _Done in v0.1._
-- [ ] **Read:** point the camera at text (signs, bills, medicine labels) and hear it read aloud.
+- [x] **Read:** point the camera at text (signs, bills, medicine labels) and hear it read aloud. _Done._
 - [ ] **Translation:** translate between Hindi, English and other Indian languages.
 - [ ] **Video subtitles:** generate Hindi or English subtitles for videos.
 - [ ] **Conversation mode:** a split screen where a deaf or mute user types and a hearing person speaks, each seeing the other's words.
