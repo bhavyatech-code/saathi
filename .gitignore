@@ -4,3 +4,9 @@ dist
 .vercel
 public/tesseract/worker.min.js
 public/tesseract/core/
+server/.venv/
+server/.venv-test/
+__pycache__/
+.pytest_cache/
+.env
+.env.local

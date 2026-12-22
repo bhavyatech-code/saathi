@@ -1,0 +1,110 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const URL = 'https://example-saathi.hf.space'
+const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body })
+
+async function load(url = URL) {
+  vi.resetModules()
+  vi.stubEnv('VITE_TRANSLATE_URL', url)
+  return import('./translate')
+}
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.stubGlobal('navigator', { onLine: true })
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
+
+describe('translateText', () => {
+  it('is not offered without VITE_TRANSLATE_URL', async () => {
+    const m = await load('')
+    expect(m.isTranslateConfigured()).toBe(false)
+    await expect(m.translateText('hi', 'en', 'hi')).rejects.toMatchObject({ code: 'notConfigured' })
+  })
+
+  it('sends text, source and target and returns the translation', async () => {
+    const fetch = vi.fn().mockResolvedValue(json(200, { translation: 'नमस्ते' }))
+    vi.stubGlobal('fetch', fetch)
+    const m = await load()
+    await expect(m.translateText('Hello', 'en', 'hi')).resolves.toBe('नमस्ते')
+    expect(fetch).toHaveBeenCalledWith(`${URL}/translate`, expect.objectContaining({ method: 'POST', body: JSON.stringify({ text: 'Hello', source: 'en', target: 'hi' }) }))
+  })
+
+  it('says translation needs the internet when offline, without calling the server', async () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    vi.stubGlobal('navigator', { onLine: false })
+    const m = await load()
+    await expect(m.translateText('Hello', 'en', 'hi')).rejects.toMatchObject({ code: 'offline' })
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('refuses text over the limit before sending it', async () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    const m = await load()
+    await expect(m.translateText('a'.repeat(m.MAX_TRANSLATE_CHARS + 1), 'en', 'hi')).rejects.toMatchObject({ code: 'tooLong' })
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it.each([[413, 'tooLong'], [429, 'rateLimited'], [500, 'failed'], [422, 'failed']])('maps HTTP %i to %s', async (status, code) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(status, {})))
+    const m = await load()
+    await expect(m.translateText('Hello', 'en', 'hi')).rejects.toMatchObject({ code })
+  })
+
+  it('wakes a sleeping server: reports "waking" once, waits for /health, then retries', async () => {
+    const fetch = vi.fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch')) // the Space's wake-up page (no CORS)
+      .mockRejectedValueOnce(new TypeError('Failed to fetch')) // /health: still asleep
+      .mockResolvedValueOnce(json(200, { status: 'ok', models_loaded: true })) // /health: up
+      .mockResolvedValueOnce(json(200, { translation: 'Hello' })) // retry
+    vi.stubGlobal('fetch', fetch)
+    const m = await load()
+    const onWaking = vi.fn()
+    const done = m.translateText('नमस्ते', 'hi', 'en', { onWaking })
+    await vi.advanceTimersByTimeAsync(10_000)
+    await expect(done).resolves.toBe('Hello')
+    expect(onWaking).toHaveBeenCalledTimes(1)
+    expect(fetch.mock.calls.map((c) => c[0])).toEqual([`${URL}/translate`, `${URL}/health`, `${URL}/health`, `${URL}/translate`])
+  })
+
+  it('reports "waking" when the first answer is slow and /health does not answer', async () => {
+    let answer
+    vi.stubGlobal('fetch', vi.fn((url) => url.endsWith('/health') ? Promise.reject(new TypeError('Failed to fetch')) : new Promise((r) => { answer = r })))
+    const m = await load()
+    const onWaking = vi.fn()
+    const done = m.translateText('Hello', 'en', 'hi', { onWaking })
+    await vi.advanceTimersByTimeAsync(2900)
+    expect(onWaking).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(200)
+    expect(onWaking).toHaveBeenCalledTimes(1)
+    answer(json(200, { translation: 'नमस्ते' }))
+    await expect(done).resolves.toBe('नमस्ते')
+  })
+
+  it('does not say "waking" when the server is up but busy with a long text', async () => {
+    let answer
+    vi.stubGlobal('fetch', vi.fn((url) => url.endsWith('/health') ? Promise.resolve(json(200, { status: 'ok', models_loaded: true })) : new Promise((r) => { answer = r })))
+    const m = await load()
+    const onWaking = vi.fn()
+    const done = m.translateText('long text', 'en', 'hi', { onWaking })
+    await vi.advanceTimersByTimeAsync(8000)
+    answer(json(200, { translation: 'लंबा' }))
+    await expect(done).resolves.toBe('लंबा')
+    expect(onWaking).not.toHaveBeenCalled()
+  })
+
+  it('gives up after about 90 seconds if the server never wakes', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    const m = await load()
+    const done = m.translateText('Hello', 'en', 'hi')
+    const check = expect(done).rejects.toMatchObject({ code: 'unavailable' })
+    await vi.advanceTimersByTimeAsync(95_000)
+    await check
+  })
+})

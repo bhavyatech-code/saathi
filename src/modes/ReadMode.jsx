@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { fmt, textLang, useI18n } from '../i18n'
 import { cleanOcrText, getOcrWorker, preprocessPhoto, setOcrLogger, terminateOcrWorker } from '../lib/ocr'
 import { assessWords, wordsFromBlocks } from '../lib/ocrQuality'
+import TranslatePanel from '../components/TranslatePanel'
 import { isSpeechSupported, loadVoices, speak, stopSpeaking } from '../lib/speech'
 
 const btn = 'min-h-14 min-w-12 rounded-2xl border-4 px-5 text-xl font-bold disabled:opacity-40'
@@ -203,6 +204,9 @@ export default function ReadMode({ active }) {
           />
         </div>
       )}
+
+      {/* Translate the found text (needs the internet; Read itself stays on the phone) */}
+      {text.trim() && <TranslatePanel text={text} rate={rate} />}
 
       {/* Always shown: OCR can misread a single letter, and with medicines that matters */}
       <p className="flex gap-2 text-xl text-white">

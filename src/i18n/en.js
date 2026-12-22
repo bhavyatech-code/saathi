@@ -90,6 +90,23 @@ export default {
     off: 'Off',
   },
 
+  // Translation (Talk and Read). Needs the internet; uses Saathi's own server. {max} is a number.
+  translate: {
+    to: { en: 'Translate to English', hi: 'Translate to Hindi' },
+    resultLabel: { en: 'English translation', hi: 'Hindi translation' },
+    translating: 'Translating…',
+    waking: 'Waking up the translation server… (up to 1 minute)',
+    done: 'Translation ready',
+    speak: 'Speak translation',
+    stop: 'Stop',
+    offline: 'Translation needs the internet. Everything else in Talk and Read still works without it.',
+    tooLong: 'This text is too long to translate. The limit is {max} characters.',
+    rateLimited: 'Too many translations in a short time. Please wait a minute and try again.',
+    unavailable: 'The translation server is not responding. Please try again later.',
+    failed: 'Translation failed. Please try again.',
+    machineNote: 'Machine translation can be wrong. Check important details, like medicine doses, with a person.',
+  },
+
   bigView: {
     label: 'Big text view',
     close: 'Close',

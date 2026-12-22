@@ -1,0 +1,4 @@
+# For tests and CI only: no torch or models (tests use a fake translator)
+fastapi==0.168.4
+httpx==0.28.1
+pytest==8.4.2

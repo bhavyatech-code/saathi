@@ -5,7 +5,7 @@ Accessibility PWA for blind, deaf and mute users in India.
 ## Stack
 - Frontend: React + Vite + Tailwind CSS (v4, via `@tailwindcss/vite`), installable PWA (`vite-plugin-pwa`)
 - On-device: Web Speech API (speech synthesis + recognition), Tesseract.js (OCR)
-- Later: FastAPI backend with faster-whisper (speech-to-text) and IndicTrans2 (Indic translation)
+- Backend (`server/`): FastAPI + IndicTrans2 distilled 200M (en→indic, indic→en; MIT, gated, pinned revisions) + IndicTransToolkit, CPU only, on a free Hugging Face Docker Space. Later: faster-whisper (speech-to-text)
 
 ## Modes
 - **Talk** (built): type text, speak it aloud, 12 quick phrases, "Show big" full-screen text.
@@ -14,14 +14,16 @@ Accessibility PWA for blind, deaf and mute users in India.
   - Tesseract is lazy-loaded (`import('tesseract.js')`) when the Read tab first opens. Worker, cores and models are self-hosted under `/tesseract/` and **not precached**: Workbox `globIgnores` + a `CacheFirst` runtime cache (`saathi-ocr`), so the install stays light and Read works offline after first use.
   - `public/tesseract/lang/*.traineddata.gz` (tessdata_fast, gzipped) are committed; `worker.min.js` and `core/` are copied from node_modules by `scripts/copy-tesseract.mjs` (runs before dev and build) and git-ignored.
   - Photos never leave the phone. Don't add any upload or server OCR without updating the README Privacy section.
-- Planned: Translation, Video subtitles, Conversation mode.
+- **Translate** (built, not a tab): `TranslatePanel` under the text in Talk and Read. Direction follows the text's script. Calls `VITE_TRANSLATE_URL` (`src/lib/translate.js`): shows "waking" after 3 s or on a Space wake-up page, polls `/health`, gives up after 90 s; offline → "needs the internet". Hidden when the env var is unset. Talk, Read and Listen must never depend on it.
+- Server rules: max 2000 chars (413), per-IP rate limit (429), CORS only for the Vercel app + localhost, models loaded once at startup, **never log user text** (errors by type only, `--no-access-log`), tests use a fake translator (no torch in CI). Privacy section in README must stay accurate.
+- Planned: Video subtitles, Conversation mode.
 - Adding a mode: add its id to `MODES` in `src/components/ModeTabs.jsx`, a `modes.<id>` label in both i18n files, and a `tabpanel` in `App.jsx`. Modes stay mounted (hidden), so a mode that uses the mic or camera must stop when its `active` prop goes false.
 
 ## Rules (must follow for every change)
 1. **Large, high-contrast UI.** Black/near-black background, white or yellow text. Base font ≥ 20px. Never convey meaning by colour alone.
 2. **Touch targets ≥ 48×48px.** Use the `min-h-12 min-w-12` (48px) utilities or larger, with spacing between targets.
 3. **Every control labelled for TalkBack.** Visible text or `aria-label` on every button/input; `aria-pressed` on toggles; status changes announced with `announce()` from `useI18n()` (one shared `aria-live` region). Decorative icons/emoji get `aria-hidden="true"`. Visible focus rings.
-4. **No paid APIs.** Only free, open-source or browser-built-in services. Self-hosted models only for the backend.
+4. **No paid APIs.** Only free, open-source or browser-built-in services. Self-hosted models only for the backend (free Hugging Face Space).
 5. **Fully bilingual: Hindi and English.** Every mode must follow this:
    - No UI text in components. Every string (labels, buttons, hints, errors, TalkBack announcements, phrases) lives in `src/i18n/en.js` **and** `src/i18n/hi.js` under the same key; read it with `const { t } = useI18n()`. Dev mode logs an error if the keys differ.
    - One language switch in the header controls UI text, content (phrases) and the voice for app-provided text (`hi-IN` / `en-IN`). No per-mode language toggles.
@@ -36,6 +38,7 @@ Accessibility PWA for blind, deaf and mute users in India.
 ## Commands
 - `npm run dev` — copies the Tesseract worker/cores into `public/tesseract/`, then starts the dev server
 - `npm run check` — i18n checks: same keys and placeholders in both languages, no Latin letters in Hindi, no hard-coded text in `.jsx`
+- `cd server && .venv-test/bin/python -m pytest` — server tests (see `server/README.md` for setup and deploy)
 - `npm test` — Vitest unit tests (`src/**/*.test.js`): `ocrQuality` word rules and thresholds, `textLang`. Add tests with any change to these rules
 - `npm run build` — runs `check`, then the production build (generates service worker). Vercel runs this too, so a failing check blocks the deploy
 - `npm run preview` — serve the build
@@ -47,5 +50,6 @@ Accessibility PWA for blind, deaf and mute users in India.
 - `src/lib/` — browser API wrappers (`speech.js` synthesis, chunked for long text; `recognition.js` speech-to-text; `ocr.js` Tesseract + photo preprocessing)
 - `.github/workflows/tests.yml` — CI: `npm ci`, `npm run check`, `npm test` on every push and PR
 - `scripts/check-i18n.mjs` — the i18n checks; `scripts/copy-tesseract.mjs` — copies OCR worker/cores into `public/`
+- `server/` — translation API (FastAPI): `app/main.py` (endpoints, limits, CORS), `app/translator.py` (IndicTrans2), `app/text.py` (sentence split), `app/models.py` (pinned models), `Dockerfile` (HF Space, models baked in at build via `HF_TOKEN` secret)
 - `public/tesseract/lang/` — committed OCR language models (see `SOURCE.md` there)
 - `public/` — icons (`icon.svg`, `icon-192.png`, `icon-512.png`)

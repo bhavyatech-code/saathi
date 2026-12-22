@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { phraseSay, phraseText, textLang, useI18n } from '../i18n'
 import { isSpeechSupported, loadVoices, pickVoice, speak, stopSpeaking } from '../lib/speech'
 import BigView from '../components/BigView'
+import TranslatePanel from '../components/TranslatePanel'
 
 const btn = 'min-h-14 min-w-12 rounded-2xl border-4 px-5 text-xl font-bold disabled:opacity-40'
 
@@ -77,6 +78,9 @@ export default function TalkMode() {
           {t.talk.clear}
         </button>
       </div>
+
+      {/* Translate typed text, then speak it in the other language (needs the internet) */}
+      <TranslatePanel text={text} />
 
       {/* Quick phrases, in the app language */}
       <div className="flex flex-col gap-3">
