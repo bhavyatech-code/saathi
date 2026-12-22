@@ -3,6 +3,8 @@
 // A free Space sleeps when idle and takes up to about a minute to wake, so this client:
 //   - reports "waking" if the first answer is slow, or if the Space answers with its own wake-up page,
 //   - polls /health until the server is up, then retries.
+import { findPhraseTranslation } from '../i18n'
+
 export const TRANSLATE_URL = (import.meta.env.VITE_TRANSLATE_URL || '').replace(/\/$/, '')
 export const MAX_TRANSLATE_CHARS = 2000 // same limit as the server
 
@@ -82,3 +84,16 @@ export async function translateText(text, source, target, { onWaking = () => {} 
     clearTimeout(slowTimer)
   }
 }
+
+// What the app calls. A quick phrase is translated from en.js / hi.js: instant, offline, human-checked,
+// and works even without a server. Anything else goes to the server.
+// Returns { text, say, from: 'phrase' | 'server' }.
+export async function translate(text, source, target, options) {
+  const phrase = findPhraseTranslation(text, source, target)
+  if (phrase) return { ...phrase, from: 'phrase' }
+  const translation = await translateText(text, source, target, options)
+  return { text: translation, say: translation, from: 'server' }
+}
+
+export const canTranslate = (text, source, target) =>
+  isTranslateConfigured() || Boolean(findPhraseTranslation(text, source, target))

@@ -33,6 +33,21 @@ export const fmt = (str, vars) => str.replace(/\{(\w+)\}/g, (m, k) => vars[k] ??
 export const phraseText = (p) => (typeof p === 'string' ? p : p.text)
 export const phraseSay = (p) => (typeof p === 'string' ? p : p.say)
 
+// If text is exactly one of the quick phrases in `source` (ignoring surrounding and repeated spaces),
+// return the same phrase in `target`, human-written in en.js / hi.js: { text, say }. Otherwise null.
+const normalise = (s) => s.trim().replace(/\s+/g, ' ')
+export function findPhraseTranslation(text, source, target) {
+  const wanted = normalise(text ?? '')
+  if (!wanted || !DICTS[source] || !DICTS[target]) return null
+  for (const [id, phrase] of Object.entries(DICTS[source].phrases)) {
+    if (normalise(phraseText(phrase)) === wanted) {
+      const p = DICTS[target].phrases[id]
+      return { text: phraseText(p), say: phraseSay(p) }
+    }
+  }
+  return null
+}
+
 const I18nContext = createContext(null)
 
 export function I18nProvider({ children }) {

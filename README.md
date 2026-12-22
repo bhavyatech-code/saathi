@@ -59,7 +59,8 @@ _Screenshots coming soon._
 - **One button, either direction:** under the text in Talk and Read, "Translate to English" appears for Hindi text and "Translate to Hindi" for English text.
 - **Speak the translation:** in Talk, type in one language and speak the translation in the other, with the matching voice.
 - **Saathi's own server:** translation uses AI4Bharat's open IndicTrans2 models on Saathi's free Hugging Face server. It needs the internet. If the server has been asleep, the app says "Waking up the translation server… (up to 1 minute)".
-- **Optional:** Talk, Read and Listen work exactly the same without it, and the button is hidden if no server is set up.
+- **Quick phrases translate instantly, even offline:** if the text is exactly one of the 12 quick phrases, Saathi uses its own human-checked translation and doesn't contact the server.
+- **Optional:** Talk, Read and Listen work exactly the same without it. If no server is set up, Translate only appears for quick phrases.
 
 ### Everywhere
 

@@ -108,3 +108,29 @@ describe('translateText', () => {
     await check
   })
 })
+
+describe('translate (quick phrases first)', () => {
+  it('uses the human translation of a quick phrase without calling the server, even offline', async () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    vi.stubGlobal('navigator', { onLine: false })
+    const m = await load()
+    await expect(m.translate('मुझे पानी चाहिए', 'hi', 'en')).resolves.toEqual({ text: 'I need water', say: 'I need water', from: 'phrase' })
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('works for quick phrases even with no server configured', async () => {
+    const m = await load('')
+    expect(m.canTranslate('Thank you', 'en', 'hi')).toBe(true)
+    expect(m.canTranslate('Thank you very much', 'en', 'hi')).toBe(false)
+    await expect(m.translate('Thank you', 'en', 'hi')).resolves.toMatchObject({ text: 'धन्यवाद', from: 'phrase' })
+  })
+
+  it('sends anything else to the server', async () => {
+    const fetch = vi.fn().mockResolvedValue(json(200, { translation: 'मुझे बहुत प्यास लगी है' }))
+    vi.stubGlobal('fetch', fetch)
+    const m = await load()
+    await expect(m.translate('I am very thirsty', 'en', 'hi')).resolves.toEqual({ text: 'मुझे बहुत प्यास लगी है', say: 'मुझे बहुत प्यास लगी है', from: 'server' })
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+})
