@@ -47,7 +47,8 @@ _Screenshots coming soon._
 - **Reads Hindi and English text on the phone:** signs, bills, medicine strips and pages are read with Tesseract.js. The photo never leaves the phone.
 - **Cleans up the photo first:** large photos are scaled down, turned grayscale and given more contrast, which helps with dim or faded text.
 - **Reads aloud automatically:** "Read aloud automatically" is on by default, so the text is spoken as soon as it's found, with no button to find. The voice follows the script found (Hindi or English).
-- **Progress and honesty:** a progress bar, with "Reading… 40%" announced to TalkBack. If the result looks unreliable it says "Text may be wrong. Try a brighter, closer photo."
+- **Progress and honesty:** a progress bar, with "Reading… 40%" announced to TalkBack. If the result looks unreliable it says "Text may be wrong. Try a brighter, closer photo." before reading it. If it is very unreliable, it doesn't show or speak the guess at all and asks for a brighter, closer, steadier photo.
+- **Medicine safety note:** "Always check medicine names and doses with a person or pharmacist" is always shown under the text.
 - **Large, editable text:** fix a misread word, then Read aloud, Stop or Copy, with a reading-speed slider (0.5× to 2×).
 - **Works offline after first use:** the reading engine and the Hindi and English models (about 7 MB) download from Saathi's own site the first time Read opens, then stay on the phone.
 
