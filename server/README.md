@@ -13,8 +13,8 @@ short_description: Hindi ↔ English translation API for the Saathi app
 # Saathi translation server
 
 Hindi ↔ English translation for [Saathi](https://github.com/bhavyatech-code/saathi), using AI4Bharat's
-IndicTrans2 distilled 200M models. CPU only. The front matter above configures this folder as a
-Hugging Face Docker Space.
+IndicTrans2 distilled 200M models. CPU only. It runs locally with `run-local.sh`; the front matter above and the
+`Dockerfile` also make this folder a ready Hugging Face Docker Space (needs PRO).
 
 ## API
 
@@ -58,14 +58,21 @@ Pre- and post-processing: [IndicTransToolkit](https://github.com/VarunGumma/Indi
 ## Run locally
 
 ```bash
-cd server
-uv venv --python 3.11 .venv && uv pip install --python .venv -r requirements.txt
-hf auth login                      # a token from an account that accepted both models' terms
-.venv/bin/python -m app.download_models
-.venv/bin/uvicorn app.main:app --port 8000
+hf auth login          # once: a token from an account that accepted both models' terms
+./run-local.sh         # sets up .venv and downloads the models on first run; http://localhost:8000
 ```
 
-Then run the app with `VITE_TRANSLATE_URL=http://localhost:8000 npm run dev`.
+Then run the app with `VITE_TRANSLATE_URL=http://localhost:8000 npm run dev`. `PORT`, `NUM_BEAMS` and
+`TORCH_NUM_THREADS` can be set in the environment. Behind a Cloudflare Tunnel the rate limit uses the
+`CF-Connecting-IP` header (`CLIENT_IP_HEADER`, set by the script).
+
+Manual steps, if you prefer:
+
+```bash
+uv venv --python 3.11 .venv && uv pip install --python .venv -r requirements.txt
+.venv/bin/python -m app.download_models
+HF_HUB_OFFLINE=1 .venv/bin/uvicorn app.main:app --port 8000 --no-access-log
+```
 
 ## Tests
 
@@ -76,6 +83,7 @@ uv venv --python 3.11 .venv-test && uv pip install --python .venv-test -r requir
 .venv-test/bin/python -m pytest
 ```
 
-## Deploy to a Hugging Face Space
+## Deploy
 
-See "Deploy the translation server" in the main [README](../README.md#deploy-the-translation-server).
+Hugging Face Docker Spaces now need PRO ($9/month); an Oracle Cloud Always Free VM (2 OCPU / 12 GB) is the
+free always-on option. For now it runs locally for demos. See "Deploy the translation server" in the main [README](../README.md#deploy-the-translation-server).

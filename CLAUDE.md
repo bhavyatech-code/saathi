@@ -5,7 +5,7 @@ Accessibility PWA for blind, deaf and mute users in India.
 ## Stack
 - Frontend: React + Vite + Tailwind CSS (v4, via `@tailwindcss/vite`), installable PWA (`vite-plugin-pwa`)
 - On-device: Web Speech API (speech synthesis + recognition), Tesseract.js (OCR)
-- Backend (`server/`): FastAPI + IndicTrans2 distilled 200M (en→indic, indic→en; MIT, gated, pinned revisions) + IndicTransToolkit, CPU only, on a free Hugging Face Docker Space. Later: faster-whisper (speech-to-text)
+- Backend (`server/`): FastAPI + IndicTrans2 distilled 200M (en→indic, indic→en; MIT, gated, pinned revisions) + IndicTransToolkit, CPU only. Runs locally for demos (`server/run-local.sh`, port 8000, optional Cloudflare quick tunnel); Docker Spaces need HF PRO, so no hosted server yet and `VITE_TRANSLATE_URL` is **not** set on Vercel (live app translates quick phrases only). Later: faster-whisper (speech-to-text)
 
 ## Modes
 - **Talk** (built): type text, speak it aloud, 12 quick phrases, "Show big" full-screen text.
@@ -23,7 +23,7 @@ Accessibility PWA for blind, deaf and mute users in India.
 1. **Large, high-contrast UI.** Black/near-black background, white or yellow text. Base font ≥ 20px. Never convey meaning by colour alone.
 2. **Touch targets ≥ 48×48px.** Use the `min-h-12 min-w-12` (48px) utilities or larger, with spacing between targets.
 3. **Every control labelled for TalkBack.** Visible text or `aria-label` on every button/input; `aria-pressed` on toggles; status changes announced with `announce()` from `useI18n()` (one shared `aria-live` region). Decorative icons/emoji get `aria-hidden="true"`. Visible focus rings.
-4. **No paid APIs.** Only free, open-source or browser-built-in services. Self-hosted models only for the backend (free Hugging Face Space).
+4. **No paid APIs.** Only free, open-source or browser-built-in services. Self-hosted models only for the backend (this computer, or later a free VM).
 5. **Fully bilingual: Hindi and English.** Every mode must follow this:
    - No UI text in components. Every string (labels, buttons, hints, errors, TalkBack announcements, phrases) lives in `src/i18n/en.js` **and** `src/i18n/hi.js` under the same key; read it with `const { t } = useI18n()`. Dev mode logs an error if the keys differ.
    - One language switch in the header controls UI text, content (phrases) and the voice for app-provided text (`hi-IN` / `en-IN`). No per-mode language toggles.
@@ -50,6 +50,6 @@ Accessibility PWA for blind, deaf and mute users in India.
 - `src/lib/` — browser API wrappers (`speech.js` synthesis, chunked for long text; `recognition.js` speech-to-text; `ocr.js` Tesseract + photo preprocessing)
 - `.github/workflows/tests.yml` — CI: `npm ci`, `npm run check`, `npm test` on every push and PR
 - `scripts/check-i18n.mjs` — the i18n checks; `scripts/copy-tesseract.mjs` — copies OCR worker/cores into `public/`
-- `server/` — translation API (FastAPI): `app/main.py` (endpoints, limits, CORS), `app/translator.py` (IndicTrans2), `app/text.py` (sentence split), `app/models.py` (pinned models), `Dockerfile` (HF Space, models baked in at build via `HF_TOKEN` secret)
+- `server/` — translation API (FastAPI): `app/main.py` (endpoints, limits, CORS), `app/translator.py` (IndicTrans2), `app/text.py` (sentence split), `app/models.py` (pinned models), `Dockerfile` (HF Space/VM, models baked in at build via `HF_TOKEN` secret), `run-local.sh` (local server with real models)
 - `public/tesseract/lang/` — committed OCR language models (see `SOURCE.md` there)
 - `public/` — icons (`icon.svg`, `icon-192.png`, `icon-512.png`)

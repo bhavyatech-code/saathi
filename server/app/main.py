@@ -49,7 +49,14 @@ class TranslateOut(BaseModel):
     translation: str
 
 
+CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "").strip().lower()
+
+
 def client_ip(request: Request) -> str:
+    # Behind a Cloudflare Tunnel, run-local.sh sets CLIENT_IP_HEADER=cf-connecting-ip: Cloudflare
+    # sets it to the real visitor, while every tunnelled request arrives from 127.0.0.1.
+    if CLIENT_IP_HEADER and (ip := request.headers.get(CLIENT_IP_HEADER, "").strip()):
+        return ip
     # Hugging Face Spaces sit behind a proxy that sets X-Forwarded-For; the first entry is the client.
     forwarded = request.headers.get("x-forwarded-for", "")
     return forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")

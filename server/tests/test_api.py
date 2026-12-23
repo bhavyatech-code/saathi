@@ -82,3 +82,13 @@ def test_errors_never_log_the_text(client, fake, caplog):
     assert secret not in r.text
     assert secret not in caplog.text
     assert "RuntimeError" in caplog.text  # the error type is logged, nothing more
+
+
+def test_rate_limit_uses_cloudflare_visitor_ip_when_configured(client, monkeypatch):
+    # Behind a Cloudflare Tunnel every request comes from 127.0.0.1; CF-Connecting-IP is the visitor.
+    import app.main
+    monkeypatch.setattr(app.main, "CLIENT_IP_HEADER", "cf-connecting-ip")
+    for _ in range(3):
+        assert post(client, headers={"CF-Connecting-IP": "203.0.113.7"}).status_code == 200
+    assert post(client, headers={"CF-Connecting-IP": "203.0.113.7"}).status_code == 429
+    assert post(client, headers={"CF-Connecting-IP": "198.51.100.9"}).status_code == 200

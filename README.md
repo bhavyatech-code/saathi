@@ -58,7 +58,8 @@ _Screenshots coming soon._
 
 - **One button, either direction:** under the text in Talk and Read, "Translate to English" appears for Hindi text and "Translate to Hindi" for English text.
 - **Speak the translation:** in Talk, type in one language and speak the translation in the other, with the matching voice.
-- **Saathi's own server:** translation uses AI4Bharat's open IndicTrans2 models on Saathi's free Hugging Face server. It needs the internet. If the server has been asleep, the app says "Waking up the translation server… (up to 1 minute)".
+- **Saathi's own server:** translation of other text uses AI4Bharat's open IndicTrans2 models on a self-hosted Saathi server, and needs the internet. If the server has been asleep, the app says "Waking up the translation server… (up to 1 minute)".
+- **On the live app, quick phrases only for now:** there is no always-on server yet (see [Deploy the translation server](#deploy-the-translation-server)), so the live app shows Translate only for quick phrases. The full translation runs from a local build for demos.
 - **Quick phrases translate instantly, even offline:** if the text is exactly one of the 12 quick phrases, Saathi uses its own human-checked translation and doesn't contact the server.
 - **Optional:** Talk, Read and Listen work exactly the same without it. If no server is set up, Translate only appears for quick phrases.
 
@@ -78,7 +79,7 @@ _Screenshots coming soon._
 - Captions are kept only on screen while the app is open; Saathi does not save them. Copy puts them on your clipboard only when you tap it.
 
 **Leaves your phone**
-- **Text you choose to translate:** only when you tap a Translate button, that text (nothing else) is sent to Saathi's own translation server on Hugging Face. It is translated in memory and **never stored or logged**. Not even the request lines are logged. Photos are never sent, only the text you translate.
+- **Text you choose to translate:** only when you tap a Translate button, that text (nothing else) is sent to Saathi's own translation server. The live app has no server set up yet, so today nothing is sent: only quick phrases are translated, on the phone. It is translated in memory and **never stored or logged**. Not even the request lines are logged. Photos are never sent, only the text you translate.
 - **Listen mode audio:** while Listen is on (the red "Stop listening" button is showing), Chrome sends your microphone audio to Google's speech service and gets text back. This is covered by Google's privacy policy, not Saathi's. Listening stops when you press Stop or switch to Talk.
 - **Loading the app:** the app (and, once, Read mode's reading files) is hosted on Vercel, which, like any web host, sees standard request details (such as IP address) when the app's files are downloaded. After the first visit the installed app loads from your phone.
 
@@ -91,8 +92,8 @@ _Screenshots coming soon._
 - **Speech:** Web Speech API: speech synthesis for Talk (on-device voices) and speech recognition for Listen (Chrome's built-in service on Google's servers, free, needs internet)
 - **OCR:** Tesseract.js 7 with the "fast" English and Hindi models from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast), all self-hosted. They're loaded only when Read opens and cached by the service worker at runtime.
 - **Font:** Noto Sans Devanagari (bundled, so Hindi works offline)
-- **Translation:** [IndicTrans2](https://github.com/AI4Bharat/IndicTrans2) distilled 200M models (MIT) with IndicTransToolkit, served by a FastAPI app (`server/`) on a free Hugging Face Docker Space, CPU only
-- **Hosting:** Vercel (app), Hugging Face Spaces (translation server)
+- **Translation:** [IndicTrans2](https://github.com/AI4Bharat/IndicTrans2) distilled 200M models (MIT) with IndicTransToolkit, served by a FastAPI app (`server/`), CPU only. It runs locally for demos (`server/run-local.sh` + Cloudflare Tunnel), and the Dockerfile is ready for a Hugging Face Space or a VM
+- **Hosting:** Vercel (app). The translation server is self-hosted (see below)
 - **Tests:** Vitest (app) and pytest (server, with a fake model), run by GitHub Actions on every push
 - **Planned:** faster-whisper on the server for speech-to-text that doesn't depend on Google
 
@@ -120,23 +121,53 @@ To try it on your phone over Wi-Fi, run `npm run dev -- --host` and open the net
 
 ## Deploy the translation server
 
-Translation is optional. Without it, the app works and simply hides the Translate button.
+Translation is optional. Without a server, the app works fully and shows Translate only for quick phrases, which use the human translations in the app. **That is how the live app runs today:** `VITE_TRANSLATE_URL` is not set on Vercel.
+
+**Where to host it.** The server needs about 2–3 GB of RAM for the two models. Free Hugging Face **Docker** Spaces now need a paid PRO plan, so for now it runs on a computer for demos. Options:
+
+| Option | Cost | Notes |
+| --- | --- | --- |
+| This computer + Cloudflare Tunnel | Free | For demos. Works only while the computer is on. Steps below. |
+| Hugging Face PRO + Docker Space | $9/month | Uses the `Dockerfile` in `server/` as is, with models baked in at build time. |
+| Oracle Cloud Always Free VM (Ampere, 2 OCPU / 12 GB) | Free | Always on. Run the same Docker image, or `server/run-local.sh`, behind a tunnel or HTTPS proxy. |
+
+### Run it on this computer
 
 1. **Accept the model terms.** Log in to Hugging Face, open [indictrans2-en-indic-dist-200M](https://huggingface.co/ai4bharat/indictrans2-en-indic-dist-200M) and [indictrans2-indic-en-dist-200M](https://huggingface.co/ai4bharat/indictrans2-indic-en-dist-200M), and accept the terms on each. Access is granted automatically.
-2. **Make a token.** Go to Settings → Access Tokens → Create new token, type **Read**.
-3. **Create the Space.** Go to huggingface.co/new-space with name `saathi-translate`, SDK **Docker**, template **Blank**, hardware **CPU basic (free)**, visibility **Public**. The API keeps nothing, and a public Space is needed for the app to call it without a login.
-4. **Add the token as a secret.** In the Space, go to Settings → Variables and secrets → New secret, name `HF_TOKEN`, value: the token from step 2. The Docker build uses it to download the gated models into the image.
-5. **Upload the server.** From the repo root:
+2. **Log in once** from your own terminal: `hf auth login` with a **Read** token (Settings → Access Tokens). Needs `brew install uv` too.
+3. **Start the server:**
    ```bash
-   pip install -U huggingface_hub          # gives the `hf` command
-   hf auth login                            # paste a token with write access
-   hf upload <your-username>/saathi-translate server . --repo-type=space \
-     --exclude ".venv*/*" "tests/*" "__pycache__/*" ".pytest_cache/*"
+   server/run-local.sh          # http://localhost:8000, Ctrl+C to stop
    ```
-6. **Wait for the build** (about 10 minutes; watch the Space's Logs tab). Then check `https://<your-username>-saathi-translate.hf.space/health`, which should return `{"status":"ok","models_loaded":true}`.
-7. **Connect the app.** In Vercel, go to Project → Settings → Environment Variables and add `VITE_TRANSLATE_URL` = `https://<your-username>-saathi-translate.hf.space` (Production). Redeploy, because Vite reads it at build time. The Translate buttons then appear.
+   The first run sets up Python 3.11 in `server/.venv` and downloads the models (about 2 GB). Later runs start offline in a few seconds. It listens on 127.0.0.1 only, and never logs the text it translates.
+4. **Point a local build of the app at it** (Vite reads the variable at build time):
+   ```bash
+   VITE_TRANSLATE_URL=http://localhost:8000 npm run dev                                # development
+   VITE_TRANSLATE_URL=http://localhost:8000 npm run build && npm run preview          # production build, http://localhost:4173
+   ```
+   The server already allows any `http://localhost` origin, so Translate works for all text. Run `npm run build` again without the variable before you deploy anything.
 
-A free Space sleeps after a while without requests. The next translation wakes it in under a minute, and the app shows a message while it waits.
+### Share it for a demo with a Cloudflare Tunnel (free)
+
+A quick tunnel gives the server a temporary public `https://….trycloudflare.com` address, with no account and no open ports:
+
+```bash
+brew install cloudflared
+server/run-local.sh                                   # terminal 1
+cloudflared tunnel --url http://localhost:8000        # terminal 2: prints https://<random-words>.trycloudflare.com
+curl https://<random-words>.trycloudflare.com/health  # {"status":"ok","models_loaded":true}
+VITE_TRANSLATE_URL=https://<random-words>.trycloudflare.com npm run build && npm run preview
+```
+
+- **The address changes** every time `cloudflared` starts, so rebuild the app with the new one.
+- **A new address can take a minute or two to start working.** Quick tunnels have no uptime guarantee: if it still says "Could not resolve host" or Cloudflare error 1016 after a few minutes, stop `cloudflared` and start it again. For a fixed address that's always the same, make a free Cloudflare account and a [named tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/get-started/) on a domain you own.
+- **Rate limit:** `run-local.sh` sets `CLIENT_IP_HEADER=cf-connecting-ip`, so the 20-per-minute limit applies to each visitor, not to the tunnel as a whole.
+- **Who can use it:** the server accepts calls from pages on `localhost` and the Vercel app's address. Anyone with the tunnel address can call the API directly, so stop the tunnel (Ctrl+C) after the demo.
+- **Don't set `VITE_TRANSLATE_URL` on Vercel** for a tunnel. The live app would show Translate for all text, and it would fail whenever this computer is off.
+
+### Hugging Face Space (PRO) or a VM
+
+The `server/Dockerfile` builds a self-contained image (port 7860, models baked in from the `HF_TOKEN` build secret). On a Space: create it with SDK **Docker**, add `HF_TOKEN` (a Read token) under Settings → Variables and secrets, then upload `server/` with `hf upload <user>/saathi-translate server . --repo-type=space --exclude ".venv*/*" "tests/*" "__pycache__/*" ".pytest_cache/*"`. When `/health` returns `models_loaded: true`, set `VITE_TRANSLATE_URL` on Vercel and redeploy. The app shows a "waking up" message if the server is asleep.
 
 ## Roadmap
 
