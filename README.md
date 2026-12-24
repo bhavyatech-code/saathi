@@ -6,7 +6,7 @@ A free, bilingual (Hindi + English) accessibility app that helps blind, deaf and
 
 ## Live demo
 
-**https://saathi-nine-sigma.vercel.app**: open it in Chrome on Android and choose **Install app** to add it to your home screen. Talk works offline after the first visit, and Read and Video work offline after their first use. Listen needs the internet and Google Chrome (see [Listen mode: limits](#listen-mode-limits)).
+**https://saathi-nine-sigma.vercel.app**: open it in Chrome on Android and choose **Install app** to add it to your home screen. Talk works offline after the first visit, and Read and Video work offline after their first use. Listen and Conversation's "Tap to speak" need the internet and Google Chrome (see [Listen mode: limits](#listen-mode-limits)).
 
 <img src="docs/qr.png" alt="QR code that opens https://saathi-nine-sigma.vercel.app" width="200">
 
@@ -14,7 +14,7 @@ Scan with your phone camera to open the app.
 
 ## Features so far
 
-Four modes, switched with the **Talk | Listen | Read | Video** tabs under the header. The app remembers the last one used.
+Five modes, switched with the **Talk | Listen | Read | Video | Conversation** tabs under the header. The app remembers the last one used.
 
 <!-- Screenshot placeholder: add docs/screenshots/talk-hi.png and docs/screenshots/listen-hi.png, then replace this comment with:
 <img src="docs/screenshots/talk-hi.png" alt="Talk mode in Hindi" width="300"> <img src="docs/screenshots/listen-hi.png" alt="Listen mode showing live Hindi captions" width="300">
@@ -73,7 +73,18 @@ _Screenshots coming soon._
 - **The first use downloads the model** (77 or 299 MB): use Wi-Fi. The browser may delete it if the phone runs low on storage; it then downloads again.
 - **File types:** anything the browser can play, usually MP4, WebM, MP3, M4A and WAV.
 
-### Translate: Hindi ↔ English (in Talk, Read and Video)
+### Conversation: one phone between two people
+
+- **Split screen across a table:** the top half is turned upside down to face the other person, and the bottom half is the user's.
+- **The hearing person taps "Tap to speak"** and talks. Their words appear as big yellow captions on the user's half, with live text while they speak. The microphone listens for one sentence per tap, then turns off.
+- **The user types or taps a quick phrase.** It is spoken aloud and shown big on the other person's half.
+- **Each side has its own language.** The user's side follows the language switch at the top; the other person picks English or हिन्दी on their half, and their half's buttons and messages use that language.
+- **Translate messages:** when the two languages differ, each message can be translated automatically (on by default), with the original shown smaller underneath. Quick phrases use Saathi's own translations, so they work offline and without a server; other messages need the translation server, and say "Not translated" without it.
+- **History, Copy and Clear:** both halves show the whole conversation, newest at the bottom, with the newest message from the other person shown biggest. Copy gives the conversation as text with times; Clear wipes it.
+- **TalkBack:** each half is labelled, and new messages from the other person are announced in their language.
+- **Privacy:** the microphone turns off when you leave the tab. Like Listen, "Tap to speak" uses Chrome's speech service, so that speech is sent to Google.
+
+### Translate: Hindi ↔ English (in Talk, Read, Video and Conversation)
 
 - **One button, either direction:** under the text in Talk and Read, "Translate to English" appears for Hindi text and "Translate to Hindi" for English text.
 - **Subtitles too:** in Video, all subtitle lines can be translated at once.
@@ -91,7 +102,7 @@ _Screenshots coming soon._
 ## Privacy
 
 **Stays on your phone**
-- Everything you type in Talk. It is never sent anywhere.
+- Everything you type in Talk and Conversation. It is never sent anywhere (unless you translate it, see below). Conversation messages are kept only on screen and are gone when you clear them or close the app.
 - **Photos in Read mode never leave your phone.** Text recognition (OCR) runs on the phone itself. Saathi does not upload or save your photos, and the photo and its text are gone when you close the app (unless you copy the text).
 - Talk's spoken voice: Saathi uses a voice installed on your phone. It falls back to an online voice only if no installed voice exists for that language (this can happen in desktop Chrome).
 - Your settings (language, last mode, caption size, reading speed, auto-read), saved in the browser's local storage.
@@ -102,7 +113,7 @@ _Screenshots coming soon._
 
 **Leaves your phone**
 - **Text you choose to translate:** only when you tap a Translate button, that text (nothing else) is sent to Saathi's own translation server. The live app has no server set up yet, so today nothing is sent: only quick phrases are translated, on the phone. It is translated in memory and **never stored or logged**. Not even the request lines are logged. Photos are never sent, only the text you translate.
-- **Listen mode audio:** while Listen is on (the red "Stop listening" button is showing), Chrome sends your microphone audio to Google's speech service and gets text back. This is covered by Google's privacy policy, not Saathi's. Listening stops when you press Stop or switch to Talk.
+- **Listen mode audio:** while Listen is on (the red "Stop listening" button is showing), Chrome sends your microphone audio to Google's speech service and gets text back. This is covered by Google's privacy policy, not Saathi's. Listening stops when you press Stop or switch to another tab. Conversation's "Tap to speak" works the same way, for one sentence per tap.
 - **Video mode's speech model (downloaded once):** the first time you make subtitles with a model, the browser downloads it (77 or 299 MB) from Hugging Face's public servers (huggingface.co and its download network). Like any download, Hugging Face sees standard request details such as your IP address. **Nothing about your video is sent**: not the file, its sound, its name or its subtitles.
 - **Loading the app:** the app (and, once, Read mode's reading files) is hosted on Vercel, which, like any web host, sees standard request details (such as IP address) when the app's files are downloaded. After the first visit the installed app loads from your phone.
 
@@ -199,4 +210,4 @@ The `server/Dockerfile` builds a self-contained image (port 7860, models baked i
 - [x] **Read:** point the camera at text (signs, bills, medicine labels) and hear it read aloud. _Done._
 - [x] **Translation:** Hindi ↔ English with IndicTrans2. _Done; more Indian languages later._
 - [x] **Video subtitles:** Hindi or English subtitles for videos, made on the device. _Done._
-- [ ] **Conversation mode:** a split screen where a deaf or mute user types and a hearing person speaks, each seeing the other's words.
+- [x] **Conversation mode:** a split screen where a deaf or mute user types and a hearing person speaks, each seeing the other's words. _Done._

@@ -17,10 +17,11 @@ export const FATAL_ERRORS = {
 
 // One recognition session. Chrome ends sessions after silence; the caller restarts.
 // onResults(finals, interim) gets every final line of this session so far, plus the text still being spoken.
-export function startSession(langKey, { onResults, onError, onEnd }) {
+// continuous: false listens for one utterance and ends at the first pause (Conversation's "Tap to speak").
+export function startSession(langKey, { onResults, onError, onEnd, continuous = true }) {
   const rec = new SR()
   rec.lang = VOICE_LANGS[langKey].code
-  rec.continuous = true
+  rec.continuous = continuous
   rec.interimResults = true
   rec.maxAlternatives = 1
 

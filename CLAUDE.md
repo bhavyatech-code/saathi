@@ -22,7 +22,8 @@ Accessibility PWA for blind, deaf and mute users in India.
   - Models download once from Hugging Face's CDN (no token) into Transformers.js's own cache (`transformers-cache`); the ONNX runtime `.wasm`/`.mjs` are bundled by Vite via `?url` imports (never the jsDelivr default). Neither is precached by Workbox. The revision is pinned through `env.remotePathTemplate`, **not** `revision`: Transformers.js 4.3 checks tokenizer/processor files at `main` regardless, which breaks offline. Only pass `progress_callback` when the model isn't cached (it triggers metadata requests).
   - Cross-origin isolation (`COOP: same-origin`, `COEP: credentialless`) in `vercel.json` and Vite `server`/`preview` headers enables multi-threaded WASM (~3× faster). Any new cross-origin resource must be fetched with CORS.
   - Videos never leave the device. Don't add any upload without updating the README Privacy section.
-- Planned: Conversation mode, on-device Whisper for Listen.
+- **Conversation** (built): one phone, split screen. Top half `rotate-180` for the hearing person, in **their own language** (`saathi.otherLang`, strings from `DICTS[otherLang]`): this is the one deliberate exception to "no per-mode language toggles", the bottom (user's) half follows the header switch. "Tap to speak" = one `startSession(..., { continuous: false })` per tap; the mic is aborted when the tab is left and before speaking a message (so TTS isn't transcribed). The user types or taps a phrase → `speak()` (the translation in the listener's language if there is one). Message logic is pure and tested in `src/lib/conversation.js` (`shownTo`, `speechFor`, `needsTranslation`, reducer, Copy text). Auto-translate (default on, only when the languages differ) uses `translate()`: quick phrases offline, else the server, else "Not translated". New incoming messages are announced with `announce(text, lang)`. Each side's history keeps the newest message from the other person (shown biggest) fully in view.
+- Planned: on-device Whisper for Listen.
 - Adding a mode: add its id to `MODES` in `src/components/ModeTabs.jsx`, a `modes.<id>` label in both i18n files, and a `tabpanel` in `App.jsx`. Modes stay mounted (hidden), so a mode that uses the mic or camera must stop when its `active` prop goes false.
 
 ## Rules (must follow for every change)
@@ -32,7 +33,7 @@ Accessibility PWA for blind, deaf and mute users in India.
 4. **No paid APIs.** Only free, open-source or browser-built-in services. Self-hosted models only for the backend (this computer, or later a free VM).
 5. **Fully bilingual: Hindi and English.** Every mode must follow this:
    - No UI text in components. Every string (labels, buttons, hints, errors, TalkBack announcements, phrases) lives in `src/i18n/en.js` **and** `src/i18n/hi.js` under the same key; read it with `const { t } = useI18n()`. Dev mode logs an error if the keys differ.
-   - One language switch in the header controls UI text, content (phrases) and the voice for app-provided text (`hi-IN` / `en-IN`). No per-mode language toggles.
+   - One language switch in the header controls UI text, content (phrases) and the voice for app-provided text (`hi-IN` / `en-IN`). No per-mode language toggles (one exception: Conversation's top half, see Modes).
    - User-typed (or other free) text is spoken in the voice matching its script, whatever the switch says: `textLang(text, lang)` → Devanagari = `hi-IN`, Latin = `en-IN`.
    - Default: Hindi if the phone's language starts with `hi`, else English; the choice is saved in `localStorage` (`saathi.lang`). `<html lang>` follows it.
    - Any element whose text may be in the other language (user-typed text, OCR or caption output, language names) gets its own `lang` attribute; for free text use `textLang(text, lang)` (majority script: more Devanagari than Latin letters → `hi`).
@@ -45,12 +46,12 @@ Accessibility PWA for blind, deaf and mute users in India.
 - `npm run dev` — copies the Tesseract worker/cores into `public/tesseract/`, then starts the dev server
 - `npm run check` — i18n checks: same keys and placeholders in both languages, no Latin letters in Hindi, no hard-coded text in `.jsx`
 - `cd server && .venv-test/bin/python -m pytest` — server tests (see `server/README.md` for setup and deploy)
-- `npm test` — Vitest unit tests (`src/**/*.test.js`): `ocrQuality` word rules and thresholds, `textLang`, quick-phrase and subtitle translation, subtitle chunking/timing/`.srt`, Whisper model choice and script guard. Add tests with any change to these rules
+- `npm test` — Vitest unit tests (`src/**/*.test.js`): `ocrQuality` word rules and thresholds, `textLang`, quick-phrase and subtitle translation, subtitle chunking/timing/`.srt`, Whisper model choice and script guard, conversation messages. Add tests with any change to these rules
 - `npm run build` — runs `check`, then the production build (generates service worker). Vercel runs this too, so a failing check blocks the deploy
 - `npm run preview` — serve the build
 
 ## Layout
-- `src/modes/` — one component per mode
+- `src/modes/` — one component per mode (`ConversationMode.jsx` includes its `History` list)
 - `src/components/` — shared UI
 - `src/i18n/` — `en.js`, `hi.js` (all text, same keys) and `index.jsx` (provider, `useI18n`, `textLang`)
 - `src/lib/` — browser API wrappers (`speech.js` synthesis, chunked for long text; `recognition.js` speech-to-text; `ocr.js` Tesseract + photo preprocessing; `whisper.js` + `whisper.worker.js` video subtitles; `subtitles.js` chunking/cues/`.srt`; `translate.js` server client, `translateLines` for subtitles)

@@ -60,7 +60,8 @@ export function I18nProvider({ children }) {
     document.title = DICTS[lang].appName
   }, [lang])
 
-  // Message for TalkBack, read out through the live region below.
+  // Message for TalkBack, read out through the live region below. Pass inLang when the text is in
+  // the other language (e.g. a conversation message), so TalkBack uses the matching voice.
   const announce = useCallback((text, inLang) => setAnnouncement({ text, lang: inLang }), [])
 
   const setLang = useCallback((next) => {
@@ -70,7 +71,7 @@ export function I18nProvider({ children }) {
   }, [announce])
 
   return (
-    <I18nContext.Provider value={{ lang, setLang, t, announce: (text) => announce(text, lang) }}>
+    <I18nContext.Provider value={{ lang, setLang, t, announce: (text, inLang = lang) => announce(text, inLang) }}>
       {children}
       <p role="status" aria-live="polite" lang={announcement.lang} className="sr-only">
         {announcement.text}
