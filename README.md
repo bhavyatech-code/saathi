@@ -27,6 +27,7 @@ _Screenshots coming soon._
 - **12 quick phrases:** one tap says common needs like "Please help me", "I need water" or "Emergency! Please call 112".
 - **Show big:** shows your message full-screen in huge yellow-on-black letters, for someone across a counter to read.
 - **Missing-voice help:** if the phone has no Hindi or English voice installed, the app tells you how to add one.
+- **Voice check (hidden):** long-press the **Talk** heading to see every voice the browser reports, which one Saathi uses for Hindi and English, and a test button for each. Useful when one language is silent.
 
 ### Listen: live captions for deaf and hard-of-hearing people
 
@@ -104,7 +105,7 @@ _Screenshots coming soon._
 **Stays on your phone**
 - Everything you type in Talk and Conversation. It is never sent anywhere (unless you translate it, see below). Conversation messages are kept only on screen and are gone when you clear them or close the app.
 - **Photos in Read mode never leave your phone.** Text recognition (OCR) runs on the phone itself. Saathi does not upload or save your photos, and the photo and its text are gone when you close the app (unless you copy the text).
-- Talk's spoken voice: Saathi uses a voice installed on your phone. It falls back to an online voice only if no installed voice exists for that language (this can happen in desktop Chrome).
+- Talk's spoken voice: Saathi uses a voice installed on your phone. It falls back to an online voice only if no installed voice exists for that language (this can happen in desktop Chrome, and on some Android phones for Hindi). If the browser reports no matching voice at all, Saathi asks the phone to speak in Hindi or English and the phone picks its own voice.
 - Your settings (language, last mode, caption size, reading speed, auto-read), saved in the browser's local storage.
 - Read mode's engine and language files, stored in the browser's cache after the first download so Read works offline.
 - **Videos in Video mode never leave your device.** Their sound is turned into subtitles on the device itself. Saathi does not upload or save your videos or their subtitles; they are gone when you close the app (unless you copy or download the subtitles).

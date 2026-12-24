@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { phraseSay, phraseText, textLang, useI18n } from '../i18n'
-import { isSpeechSupported, loadVoices, pickVoice, speak, stopSpeaking } from '../lib/speech'
+import { isSpeechSupported, loadVoices, pickVoice, speak, stopSpeaking, watchVoices } from '../lib/speech'
 import BigView from '../components/BigView'
 import TranslatePanel from '../components/TranslatePanel'
+import VoiceCheck from '../components/VoiceCheck'
 
 const btn = 'min-h-14 min-w-12 rounded-2xl border-4 px-5 text-xl font-bold disabled:opacity-40'
 
@@ -12,11 +13,25 @@ export default function TalkMode() {
   const [voices, setVoices] = useState([])
   const [speaking, setSpeaking] = useState(false)
   const [showBig, setShowBig] = useState(false)
+  const [voiceCheck, setVoiceCheck] = useState(false)
+  const pressTimer = useRef(null)
 
   useEffect(() => {
     loadVoices().then(setVoices)
-    return stopSpeaking
+    const unwatch = watchVoices(setVoices) // Android can add voices late
+    return () => { unwatch(); stopSpeaking() }
   }, [])
+
+  // Hidden Voice check: long-press the heading (TalkBack: double-tap and hold, which Chrome turns into
+  // a context-menu event).
+  const openVoiceCheck = () => {
+    clearTimeout(pressTimer.current)
+    setVoiceCheck(true)
+    announce(t.voiceCheck.openHint)
+  }
+  const pressStart = () => { clearTimeout(pressTimer.current); pressTimer.current = setTimeout(openVoiceCheck, 800) }
+  const pressEnd = () => clearTimeout(pressTimer.current)
+  useEffect(() => () => clearTimeout(pressTimer.current), [])
 
   // voiceLang: 'hi' → hi-IN voice, 'en' → en-IN voice.
   const say = (spoken, voiceLang) => {
@@ -40,7 +55,20 @@ export default function TalkMode() {
 
   return (
     <section aria-labelledby="talk-heading" className="flex flex-col gap-6">
-      <h2 id="talk-heading" className="text-3xl font-bold">{t.talk.heading}</h2>
+      <h2
+        id="talk-heading"
+        tabIndex={-1}
+        className="select-none text-3xl font-bold [-webkit-touch-callout:none]"
+        onPointerDown={pressStart}
+        onPointerUp={pressEnd}
+        onPointerLeave={pressEnd}
+        onPointerCancel={pressEnd}
+        onContextMenu={(e) => { e.preventDefault(); openVoiceCheck() }}
+      >
+        {t.talk.heading}
+      </h2>
+
+      {voiceCheck && <VoiceCheck onClose={() => { setVoiceCheck(false); document.getElementById('talk-heading')?.focus() }} />}
 
       {missingVoices.map((l) => (
         <p key={l} className="rounded-xl border-2 border-yellow-300 p-3 text-lg">{t.talk.noVoice[l]}</p>
