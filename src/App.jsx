@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { useI18n } from './i18n'
 import LanguageSwitch from './components/LanguageSwitch'
 import ModeTabs, { MODES } from './components/ModeTabs'
 import TalkMode from './modes/TalkMode'
 import ListenMode from './modes/ListenMode'
 import ReadMode from './modes/ReadMode'
+
+// Video mode (and Whisper with it) is only loaded the first time its tab opens.
+const VideoMode = lazy(() => import('./modes/VideoMode'))
 
 const MODE_KEY = 'saathi.mode'
 
@@ -19,6 +22,8 @@ function savedMode() {
 export default function App() {
   const { t } = useI18n()
   const [mode, setMode] = useState(savedMode)
+  const [videoOpened, setVideoOpened] = useState(false)
+  useEffect(() => { if (mode === 'video') setVideoOpened(true) }, [mode])
 
   const changeMode = (m) => {
     setMode(m)
@@ -37,7 +42,7 @@ export default function App() {
         </div>
         <ModeTabs mode={mode} onChange={changeMode} />
       </header>
-      {/* Both modes stay mounted, so Talk's text and Listen's captions survive switching tabs */}
+      {/* Modes stay mounted, so Talk's text, Listen's captions and Video's subtitles survive switching tabs */}
       <main>
         <div role="tabpanel" id="panel-talk" aria-labelledby="tab-talk" hidden={mode !== 'talk'}>
           <TalkMode />
@@ -47,6 +52,13 @@ export default function App() {
         </div>
         <div role="tabpanel" id="panel-read" aria-labelledby="tab-read" hidden={mode !== 'read'}>
           <ReadMode active={mode === 'read'} />
+        </div>
+        <div role="tabpanel" id="panel-video" aria-labelledby="tab-video" hidden={mode !== 'video'}>
+          {videoOpened && (
+            <Suspense fallback={null}>
+              <VideoMode active={mode === 'video'} />
+            </Suspense>
+          )}
         </div>
       </main>
     </div>

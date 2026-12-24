@@ -6,7 +6,7 @@ A free, bilingual (Hindi + English) accessibility app that helps blind, deaf and
 
 ## Live demo
 
-**https://saathi-nine-sigma.vercel.app**: open it in Chrome on Android and choose **Install app** to add it to your home screen. Talk works offline after the first visit, and Read works offline after its first use. Listen needs the internet and Google Chrome (see [Listen mode: limits](#listen-mode-limits)).
+**https://saathi-nine-sigma.vercel.app**: open it in Chrome on Android and choose **Install app** to add it to your home screen. Talk works offline after the first visit, and Read and Video work offline after their first use. Listen needs the internet and Google Chrome (see [Listen mode: limits](#listen-mode-limits)).
 
 <img src="docs/qr.png" alt="QR code that opens https://saathi-nine-sigma.vercel.app" width="200">
 
@@ -14,7 +14,7 @@ Scan with your phone camera to open the app.
 
 ## Features so far
 
-Three modes, switched with the **Talk | Listen | Read** tabs under the header. The app remembers the last one used.
+Four modes, switched with the **Talk | Listen | Read | Video** tabs under the header. The app remembers the last one used.
 
 <!-- Screenshot placeholder: add docs/screenshots/talk-hi.png and docs/screenshots/listen-hi.png, then replace this comment with:
 <img src="docs/screenshots/talk-hi.png" alt="Talk mode in Hindi" width="300"> <img src="docs/screenshots/listen-hi.png" alt="Listen mode showing live Hindi captions" width="300">
@@ -54,19 +54,39 @@ _Screenshots coming soon._
 - **Large, editable text:** fix a misread word, then Read aloud, Stop or Copy, with a reading-speed slider (0.5× to 2×).
 - **Works offline after first use:** the reading engine and the Hindi and English models (about 7 MB) download from Saathi's own site the first time Read opens, then stay on the phone.
 
-### Translate: Hindi ↔ English (in Talk and Read)
+### Video: subtitles for deaf and hard-of-hearing people
+
+- **Subtitles for any video or audio file:** choose a file and tap "Make subtitles". Speech recognition (OpenAI's Whisper, via Transformers.js) runs **on the device**, and the video never leaves it.
+- **Two speech models:** **Fast** (about 77 MB, English only) and **Accurate** (about 299 MB, slower, needed for Hindi). Each downloads once from Hugging Face, then Video works without the internet.
+- **Language from the switch:** subtitles are made in Hindi or English, following the language switch at the top. Hindi always uses Accurate.
+- **Big subtitles on the video:** white bold text on a black box over the playing video, with a size slider (20 to 64px) and a full-screen button.
+- **Fix and jump:** every line is listed with its time. Tap the time to play from there, or tap the text to correct it.
+- **Save them:** "Copy subtitles (.srt)" and "Download .srt file" give a standard subtitle file (for example `clip.hi.srt`) that video players and YouTube accept.
+- **Translate subtitles:** "Translate subtitles to English / Hindi" uses the same translation as Talk and Read (all lines in as few requests as possible), with a switch between the original and the translation.
+- **Progress and honesty:** shows the download, then "Writing subtitles: part 2 of 5", with Cancel. A note says the subtitles are made by a computer and can have mistakes. On phones it says that long videos are slow and clips under 5 minutes work best.
+
+#### Video mode: limits
+
+- **Hindi needs the bigger model.** Whisper's small "Fast" model writes spoken Hindi in Urdu script, or switches to English, so Hindi always uses Accurate. Saathi also stops Whisper from switching to Urdu script mid-way.
+- **It makes mistakes,** especially with Hindi, noise, music or several people talking. In our test with a computer voice reading Hindi, sentence timing was right but some words were misheard (for example "बुखार" as "भुध्हार"). Check important lines before sharing.
+- **Speed depends on the device.** On a MacBook Air (M4), Accurate took about 5 seconds for a 15-second Hindi clip using the graphics chip (WebGPU), or 10 seconds without it. Phones are several times slower, so keep clips under 5 minutes.
+- **The first use downloads the model** (77 or 299 MB): use Wi-Fi. The browser may delete it if the phone runs low on storage; it then downloads again.
+- **File types:** anything the browser can play, usually MP4, WebM, MP3, M4A and WAV.
+
+### Translate: Hindi ↔ English (in Talk, Read and Video)
 
 - **One button, either direction:** under the text in Talk and Read, "Translate to English" appears for Hindi text and "Translate to Hindi" for English text.
+- **Subtitles too:** in Video, all subtitle lines can be translated at once.
 - **Speak the translation:** in Talk, type in one language and speak the translation in the other, with the matching voice.
 - **Saathi's own server:** translation of other text uses AI4Bharat's open IndicTrans2 models on a self-hosted Saathi server, and needs the internet. If the server has been asleep, the app says "Waking up the translation server… (up to 1 minute)".
 - **On the live app, quick phrases only for now:** there is no always-on server yet (see [Deploy the translation server](#deploy-the-translation-server)), so the live app shows Translate only for quick phrases. The full translation runs from a local build for demos.
 - **Quick phrases translate instantly, even offline:** if the text is exactly one of the 12 quick phrases, Saathi uses its own human-checked translation and doesn't contact the server.
-- **Optional:** Talk, Read and Listen work exactly the same without it. If no server is set up, Translate only appears for quick phrases.
+- **Optional:** Talk, Listen, Read and Video work exactly the same without it. If no server is set up, Translate only appears for quick phrases.
 
 ### Everywhere
 
 - **One language switch:** "English | हिन्दी" changes the whole app, the phrases, the voice and the caption language. It starts in Hindi if your phone is in Hindi and remembers your choice.
-- **Installable:** a PWA you can add to your home screen, with no account. Talk stays fully offline once installed and Read after its first use; Listen needs the internet (see above).
+- **Installable:** a PWA you can add to your home screen, with no account. Talk stays fully offline once installed, and Read and Video after their first use; Listen needs the internet (see above).
 
 ## Privacy
 
@@ -76,14 +96,17 @@ _Screenshots coming soon._
 - Talk's spoken voice: Saathi uses a voice installed on your phone. It falls back to an online voice only if no installed voice exists for that language (this can happen in desktop Chrome).
 - Your settings (language, last mode, caption size, reading speed, auto-read), saved in the browser's local storage.
 - Read mode's engine and language files, stored in the browser's cache after the first download so Read works offline.
+- **Videos in Video mode never leave your device.** Their sound is turned into subtitles on the device itself. Saathi does not upload or save your videos or their subtitles; they are gone when you close the app (unless you copy or download the subtitles).
+- Video mode's speech model, stored in the browser's cache after it is downloaded once (see below) so Video works offline.
 - Captions are kept only on screen while the app is open; Saathi does not save them. Copy puts them on your clipboard only when you tap it.
 
 **Leaves your phone**
 - **Text you choose to translate:** only when you tap a Translate button, that text (nothing else) is sent to Saathi's own translation server. The live app has no server set up yet, so today nothing is sent: only quick phrases are translated, on the phone. It is translated in memory and **never stored or logged**. Not even the request lines are logged. Photos are never sent, only the text you translate.
 - **Listen mode audio:** while Listen is on (the red "Stop listening" button is showing), Chrome sends your microphone audio to Google's speech service and gets text back. This is covered by Google's privacy policy, not Saathi's. Listening stops when you press Stop or switch to Talk.
+- **Video mode's speech model (downloaded once):** the first time you make subtitles with a model, the browser downloads it (77 or 299 MB) from Hugging Face's public servers (huggingface.co and its download network). Like any download, Hugging Face sees standard request details such as your IP address. **Nothing about your video is sent**: not the file, its sound, its name or its subtitles.
 - **Loading the app:** the app (and, once, Read mode's reading files) is hosted on Vercel, which, like any web host, sees standard request details (such as IP address) when the app's files are downloaded. After the first visit the installed app loads from your phone.
 
-**Saathi itself has** no accounts, no analytics, no ads and no cookies. Its only server is the translation server, which keeps nothing. All fonts and icons are bundled, so the app makes no other third-party requests.
+**Saathi itself has** no accounts, no analytics, no ads and no cookies. Its only server is the translation server, which keeps nothing. All fonts and icons are bundled, so apart from the one-time model download for Video mode, the app makes no third-party requests.
 
 ## Tech stack
 
@@ -91,11 +114,12 @@ _Screenshots coming soon._
 - **PWA:** vite-plugin-pwa (service worker and manifest)
 - **Speech:** Web Speech API: speech synthesis for Talk (on-device voices) and speech recognition for Listen (Chrome's built-in service on Google's servers, free, needs internet)
 - **OCR:** Tesseract.js 7 with the "fast" English and Hindi models from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast), all self-hosted. They're loaded only when Read opens and cached by the service worker at runtime.
+- **Video subtitles:** [Transformers.js](https://github.com/huggingface/transformers.js) 4 running OpenAI Whisper in a Web Worker, on WebGPU when available, else WebAssembly. Models: `onnx-community/whisper-base` (8-bit) and `onnx-community/whisper-small` (4-bit), revisions pinned, downloaded once from Hugging Face's CDN and cached by Transformers.js. The ONNX runtime is served from Saathi's own site, not a CDN. The app sends cross-origin isolation headers (`vercel.json`) so WebAssembly can use several CPU cores (about 3× faster)
 - **Font:** Noto Sans Devanagari (bundled, so Hindi works offline)
 - **Translation:** [IndicTrans2](https://github.com/AI4Bharat/IndicTrans2) distilled 200M models (MIT) with IndicTransToolkit, served by a FastAPI app (`server/`), CPU only. It runs locally for demos (`server/run-local.sh` + Cloudflare Tunnel), and the Dockerfile is ready for a Hugging Face Space or a VM
 - **Hosting:** Vercel (app). The translation server is self-hosted (see below)
 - **Tests:** Vitest (app) and pytest (server, with a fake model), run by GitHub Actions on every push
-- **Planned:** faster-whisper on the server for speech-to-text that doesn't depend on Google
+- **Planned:** on-device Whisper for Listen too, so live captions don't depend on Google
 
 ## Accessibility rules
 
@@ -174,5 +198,5 @@ The `server/Dockerfile` builds a self-contained image (port 7860, models baked i
 - [x] **Listen:** live captions of nearby speech for deaf users. _Done in v0.1._
 - [x] **Read:** point the camera at text (signs, bills, medicine labels) and hear it read aloud. _Done._
 - [x] **Translation:** Hindi ↔ English with IndicTrans2. _Done; more Indian languages later._
-- [ ] **Video subtitles:** generate Hindi or English subtitles for videos.
+- [x] **Video subtitles:** Hindi or English subtitles for videos, made on the device. _Done._
 - [ ] **Conversation mode:** a split screen where a deaf or mute user types and a hearing person speaks, each seeing the other's words.

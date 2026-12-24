@@ -134,3 +134,53 @@ describe('translate (quick phrases first)', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('translateLines (subtitles)', () => {
+  it('translates quick-phrase lines locally and batches the rest into one request', async () => {
+    const fetch = vi.fn().mockResolvedValue(json(200, { translation: 'मैं घर जा रहा हूँ।\nकल मिलते हैं।' }))
+    vi.stubGlobal('fetch', fetch)
+    const m = await load()
+    const out = await m.translateLines(['I am going home.', 'Thank you', '  ', 'See you  tomorrow.'], 'en', 'hi')
+    expect(out).toEqual([
+      { text: 'मैं घर जा रहा हूँ।', from: 'server' },
+      { text: 'धन्यवाद', from: 'phrase' },
+      { text: '', from: 'empty' },
+      { text: 'कल मिलते हैं।', from: 'server' },
+    ])
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(fetch.mock.calls[0][1].body).text).toBe('I am going home.\nSee you tomorrow.')
+  })
+
+  it('splits into several requests when the lines are longer than the limit', async () => {
+    const fetch = vi.fn(async (_url, init) => json(200, { translation: JSON.parse(init.body).text.toUpperCase() }))
+    vi.stubGlobal('fetch', fetch)
+    const m = await load()
+    const line = 'a'.repeat(700)
+    const progress = vi.fn()
+    const out = await m.translateLines([line, line, line, line], 'en', 'hi', { onProgress: progress })
+    expect(fetch).toHaveBeenCalledTimes(2) // 2 lines (1401 chars) fit in 2000, a third would not
+    for (const call of fetch.mock.calls) expect(JSON.parse(call[1].body).text.length).toBeLessThanOrEqual(2000)
+    expect(out.map((o) => o.text)).toEqual(Array(4).fill('A'.repeat(700)))
+    expect(progress).toHaveBeenLastCalledWith(2, 2)
+  })
+
+  it('fails rather than mixing up lines if the answer has a different number of lines', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(200, { translation: 'one line only' })))
+    const m = await load()
+    await expect(m.translateLines(['first line', 'second line'], 'en', 'hi')).rejects.toMatchObject({ code: 'failed' })
+  })
+
+  it('works offline with no server when every line is a quick phrase', async () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    vi.stubGlobal('navigator', { onLine: false })
+    const m = await load('')
+    expect(m.canTranslateLines(['नमस्ते', 'धन्यवाद'], 'hi', 'en')).toBe(true)
+    expect(m.canTranslateLines(['नमस्ते', 'आज मौसम अच्छा है'], 'hi', 'en')).toBe(false)
+    await expect(m.translateLines(['नमस्ते', 'धन्यवाद'], 'hi', 'en')).resolves.toEqual([
+      { text: 'Hello', from: 'phrase' },
+      { text: 'Thank you', from: 'phrase' },
+    ])
+    expect(fetch).not.toHaveBeenCalled()
+  })
+})

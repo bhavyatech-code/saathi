@@ -4,7 +4,7 @@ Accessibility PWA for blind, deaf and mute users in India.
 
 ## Stack
 - Frontend: React + Vite + Tailwind CSS (v4, via `@tailwindcss/vite`), installable PWA (`vite-plugin-pwa`)
-- On-device: Web Speech API (speech synthesis + recognition), Tesseract.js (OCR)
+- On-device: Web Speech API (speech synthesis + recognition), Tesseract.js (OCR), Transformers.js 4 + Whisper (video subtitles)
 - Backend (`server/`): FastAPI + IndicTrans2 distilled 200M (en→indic, indic→en; MIT, gated, pinned revisions) + IndicTransToolkit, CPU only. Runs locally for demos (`server/run-local.sh`, port 8000, optional Cloudflare quick tunnel); Docker Spaces need HF PRO, so no hosted server yet and `VITE_TRANSLATE_URL` is **not** set on Vercel (live app translates quick phrases only). Later: faster-whisper (speech-to-text)
 
 ## Modes
@@ -16,7 +16,13 @@ Accessibility PWA for blind, deaf and mute users in India.
   - Photos never leave the phone. Don't add any upload or server OCR without updating the README Privacy section.
 - **Translate** (built, not a tab): `TranslatePanel` under the text in Talk and Read. Direction follows the text's script. Calls `VITE_TRANSLATE_URL` (`src/lib/translate.js`): shows "waking" after 3 s or on a Space wake-up page, polls `/health`, gives up after 90 s; offline → "needs the internet". Text that exactly matches a quick phrase (`findPhraseTranslation` in `src/i18n/index.jsx`) uses the other language's phrase from en.js/hi.js, with no server call (instant, offline, human-checked, keeps `say`, no machine-translation note). Without the env var the panel only appears for quick phrases. Talk, Read and Listen must never depend on the server.
 - Server rules: max 2000 chars (413), per-IP rate limit (429), CORS only for the Vercel app + localhost, models loaded once at startup, **never log user text** (errors by type only, `--no-access-log`), tests use a fake translator (no torch in CI). Privacy section in README must stay accurate.
-- Planned: Video subtitles, Conversation mode.
+- **Video** (built, lazy-loaded tab): video/audio file → `decodeAudio` (Web Audio, 16 kHz mono) → Whisper in a Web Worker (`src/lib/whisper.worker.js`, WebGPU if an adapter exists, else WASM) → timed cues → player with big subtitle overlay (size slider, full screen), editable line list (tap time to seek), Copy/Download `.srt`, Translate subtitles (`translateLines`).
+  - Models (`src/lib/whisperModels.js`, revisions pinned): Fast = `onnx-community/whisper-base` q8 (77 MB, **English only**); Accurate = `whisper-small` **q4** (299 MB). Hindi always uses Accurate (`modelFor`): base writes Hindi in Urdu script, and small with a q8 encoder dropped half a Hindi clip. For Hindi, Arabic-script tokens are suppressed (`whisperScript.js`).
+  - Chunking (`src/lib/subtitles.js`): ≤ 30 s chunks cut at the quietest 0.1 s frame between 20 and 30 s; silent chunks skipped (Whisper invents text for silence); cues offset, sorted, overlaps removed. Unit-tested, as is the `.srt` formatter.
+  - Models download once from Hugging Face's CDN (no token) into Transformers.js's own cache (`transformers-cache`); the ONNX runtime `.wasm`/`.mjs` are bundled by Vite via `?url` imports (never the jsDelivr default). Neither is precached by Workbox. The revision is pinned through `env.remotePathTemplate`, **not** `revision`: Transformers.js 4.3 checks tokenizer/processor files at `main` regardless, which breaks offline. Only pass `progress_callback` when the model isn't cached (it triggers metadata requests).
+  - Cross-origin isolation (`COOP: same-origin`, `COEP: credentialless`) in `vercel.json` and Vite `server`/`preview` headers enables multi-threaded WASM (~3× faster). Any new cross-origin resource must be fetched with CORS.
+  - Videos never leave the device. Don't add any upload without updating the README Privacy section.
+- Planned: Conversation mode, on-device Whisper for Listen.
 - Adding a mode: add its id to `MODES` in `src/components/ModeTabs.jsx`, a `modes.<id>` label in both i18n files, and a `tabpanel` in `App.jsx`. Modes stay mounted (hidden), so a mode that uses the mic or camera must stop when its `active` prop goes false.
 
 ## Rules (must follow for every change)
@@ -39,7 +45,7 @@ Accessibility PWA for blind, deaf and mute users in India.
 - `npm run dev` — copies the Tesseract worker/cores into `public/tesseract/`, then starts the dev server
 - `npm run check` — i18n checks: same keys and placeholders in both languages, no Latin letters in Hindi, no hard-coded text in `.jsx`
 - `cd server && .venv-test/bin/python -m pytest` — server tests (see `server/README.md` for setup and deploy)
-- `npm test` — Vitest unit tests (`src/**/*.test.js`): `ocrQuality` word rules and thresholds, `textLang`. Add tests with any change to these rules
+- `npm test` — Vitest unit tests (`src/**/*.test.js`): `ocrQuality` word rules and thresholds, `textLang`, quick-phrase and subtitle translation, subtitle chunking/timing/`.srt`, Whisper model choice and script guard. Add tests with any change to these rules
 - `npm run build` — runs `check`, then the production build (generates service worker). Vercel runs this too, so a failing check blocks the deploy
 - `npm run preview` — serve the build
 
@@ -47,9 +53,10 @@ Accessibility PWA for blind, deaf and mute users in India.
 - `src/modes/` — one component per mode
 - `src/components/` — shared UI
 - `src/i18n/` — `en.js`, `hi.js` (all text, same keys) and `index.jsx` (provider, `useI18n`, `textLang`)
-- `src/lib/` — browser API wrappers (`speech.js` synthesis, chunked for long text; `recognition.js` speech-to-text; `ocr.js` Tesseract + photo preprocessing)
+- `src/lib/` — browser API wrappers (`speech.js` synthesis, chunked for long text; `recognition.js` speech-to-text; `ocr.js` Tesseract + photo preprocessing; `whisper.js` + `whisper.worker.js` video subtitles; `subtitles.js` chunking/cues/`.srt`; `translate.js` server client, `translateLines` for subtitles)
 - `.github/workflows/tests.yml` — CI: `npm ci`, `npm run check`, `npm test` on every push and PR
 - `scripts/check-i18n.mjs` — the i18n checks; `scripts/copy-tesseract.mjs` — copies OCR worker/cores into `public/`
 - `server/` — translation API (FastAPI): `app/main.py` (endpoints, limits, CORS), `app/translator.py` (IndicTrans2), `app/text.py` (sentence split), `app/models.py` (pinned models), `Dockerfile` (HF Space/VM, models baked in at build via `HF_TOKEN` secret), `run-local.sh` (local server with real models)
 - `public/tesseract/lang/` — committed OCR language models (see `SOURCE.md` there)
+- `vercel.json` — cross-origin isolation headers (see Video)
 - `public/` — icons (`icon.svg`, `icon-192.png`, `icon-512.png`)

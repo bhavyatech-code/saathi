@@ -1,4 +1,4 @@
-// Client for Saathi's own translation server (server/, IndicTrans2 on a free Hugging Face Space).
+// Client for Saathi's own translation server (server/, IndicTrans2; self-hosted, see the README).
 // The server URL comes from VITE_TRANSLATE_URL; without it, translation is simply not offered.
 // A free Space sleeps when idle and takes up to about a minute to wake, so this client:
 //   - reports "waking" if the first answer is slow, or if the Space answers with its own wake-up page,
@@ -97,3 +97,41 @@ export async function translate(text, source, target, options) {
 
 export const canTranslate = (text, source, target) =>
   isTranslateConfigured() || Boolean(findPhraseTranslation(text, source, target))
+
+// Many short lines (video subtitles). Quick-phrase lines are translated locally; the rest go through
+// translate() in as few requests as possible: lines joined with newlines, up to the size limit (the
+// server keeps line breaks, so line i of the answer is the translation of line i). One request per
+// line would quickly hit the server's rate limit.
+// Returns [{ text, from }] in the same order; onProgress(done, total) is called after each request.
+export async function translateLines(lines, source, target, { onProgress = () => {}, ...options } = {}) {
+  const out = lines.map(() => null)
+  const pending = []
+  lines.forEach((line, i) => {
+    const clean = (line ?? '').replace(/\s+/g, ' ').trim()
+    const phrase = clean && findPhraseTranslation(clean, source, target)
+    if (!clean) out[i] = { text: '', from: 'empty' }
+    else if (phrase) out[i] = { text: phrase.text, from: 'phrase' }
+    else pending.push({ i, clean })
+  })
+  if (pending.length && !isTranslateConfigured()) throw new TranslateError('notConfigured')
+
+  const batches = []
+  for (const item of pending) {
+    if (item.clean.length > MAX_TRANSLATE_CHARS) throw new TranslateError('tooLong')
+    const last = batches.at(-1)
+    const size = last ? last.reduce((n, x) => n + x.clean.length + 1, 0) : Infinity
+    if (size + item.clean.length > MAX_TRANSLATE_CHARS) batches.push([item])
+    else last.push(item)
+  }
+  for (const [b, batch] of batches.entries()) {
+    const result = await translate(batch.map((x) => x.clean).join('\n'), source, target, options)
+    const parts = result.text.split('\n')
+    if (parts.length !== batch.length) throw new TranslateError('failed')
+    batch.forEach((x, k) => (out[x.i] = { text: parts[k].trim(), from: result.from }))
+    onProgress(b + 1, batches.length)
+  }
+  return out
+}
+
+export const canTranslateLines = (lines, source, target) =>
+  isTranslateConfigured() || lines.every((l) => !l.trim() || findPhraseTranslation(l, source, target))

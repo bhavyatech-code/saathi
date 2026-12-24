@@ -3,7 +3,16 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Cross-origin isolation lets Video mode's Whisper use several CPU threads (about 3× faster on
+// WebAssembly, for phones without WebGPU). "credentialless" still allows the model download from
+// Hugging Face (a CORS fetch). Same headers as vercel.json, so dev and preview behave like production.
+const isolation = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'credentialless' }
+
 export default defineConfig({
+  // Whisper runs in a module worker that loads Transformers.js
+  worker: { format: 'es' },
+  server: { headers: isolation },
+  preview: { headers: isolation },
   plugins: [
     react(),
     tailwindcss(),
@@ -15,6 +24,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
         // Read mode's OCR files (~7 MB a phone downloads: worker, one core, eng + hin models) are NOT precached,
         // so installing the app stays light. They are cached the first time Read mode loads them.
+        // Video mode's Whisper files are not precached either (globPatterns skips .wasm and .mjs): the ONNX
+        // runtime (~27 MB) and the speech model (77 or 249 MB, from Hugging Face) are cached by
+        // Transformers.js itself the first time Video makes subtitles.
         globIgnores: ['tesseract/**'],
         runtimeCaching: [
           {
