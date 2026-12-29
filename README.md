@@ -1,6 +1,8 @@
-# Saathi · साथी
+# Awaaz · आवाज़
 
 [![tests](https://github.com/bhavyatech-code/saathi/actions/workflows/tests.yml/badge.svg)](https://github.com/bhavyatech-code/saathi/actions/workflows/tests.yml)
+
+_Formerly called Saathi; the GitHub repo and web address keep the old name._
 
 A free, bilingual (Hindi + English) accessibility app that helps blind, deaf and mute people in India communicate.
 
@@ -27,13 +29,13 @@ _Screenshots coming soon._
 - **12 quick phrases:** one tap says common needs like "Please help me", "I need water" or "Emergency! Please call 112".
 - **Show big:** shows your message full-screen in huge yellow-on-black letters, for someone across a counter to read.
 - **Missing-voice help:** if the phone has no Hindi or English voice installed, the app tells you how to add one.
-- **Voice check (hidden):** long-press the **Talk** heading to see every voice the browser reports, which one Saathi uses for Hindi and English, and a test button for each. Useful when one language is silent.
+- **Voice check (hidden):** long-press the **Talk** heading to see every voice the browser reports, which one Awaaz uses for Hindi and English, and a test button for each. Useful when one language is silent.
 
 ### Listen: live captions for deaf and hard-of-hearing people
 
 - **Live captions:** what people nearby say appears as very large text as they speak, in Hindi or English (following the language switch).
 - **Easy to follow:** finished lines are bright white, the line still being spoken is dimmed and in italics, and the view scrolls to the newest line.
-- **Keeps listening:** Chrome stops listening after a silence, so Saathi restarts it on its own until you press Stop. The screen stays on while it listens.
+- **Keeps listening:** Chrome stops listening after a silence, so Awaaz restarts it on its own until you press Stop. The screen stays on while it listens.
 - **Caption size slider:** text from 24px to 96px, remembered for next time.
 - **Clear and Copy:** wipe the captions or copy them to paste elsewhere.
 - **Clear messages:** explains what to do if the microphone is blocked or the browser can't do speech recognition.
@@ -53,7 +55,7 @@ _Screenshots coming soon._
 - **Progress and honesty:** a progress bar, with "Reading… 40%" announced to TalkBack. If the result looks unreliable it says "Text may be wrong. Try a brighter, closer photo." before reading it. If it is very unreliable, it doesn't show or speak the guess at all and asks for a brighter, closer, steadier photo.
 - **Medicine safety note:** "Always check medicine names and doses with a person or pharmacist" is always shown under the text.
 - **Large, editable text:** fix a misread word, then Read aloud, Stop or Copy, with a reading-speed slider (0.5× to 2×).
-- **Works offline after first use:** the reading engine and the Hindi and English models (about 7 MB) download from Saathi's own site the first time Read opens, then stay on the phone.
+- **Works offline after first use:** the reading engine and the Hindi and English models (about 7 MB) download from Awaaz's own site the first time Read opens, then stay on the phone.
 
 ### Video: subtitles for deaf and hard-of-hearing people
 
@@ -68,7 +70,7 @@ _Screenshots coming soon._
 
 #### Video mode: limits
 
-- **Hindi needs the bigger model.** Whisper's small "Fast" model writes spoken Hindi in Urdu script, or switches to English, so Hindi always uses Accurate. Saathi also stops Whisper from switching to Urdu script mid-way.
+- **Hindi needs the bigger model.** Whisper's small "Fast" model writes spoken Hindi in Urdu script, or switches to English, so Hindi always uses Accurate. Awaaz also stops Whisper from switching to Urdu script mid-way.
 - **It makes mistakes,** especially with Hindi, noise, music or several people talking. In our test with a computer voice reading Hindi, sentence timing was right but some words were misheard (for example "बुखार" as "भुध्हार"). Check important lines before sharing.
 - **Speed depends on the device.** On a MacBook Air (M4), Accurate took about 5 seconds for a 15-second Hindi clip using the graphics chip (WebGPU), or 10 seconds without it. Phones are several times slower, so keep clips under 5 minutes.
 - **The first use downloads the model** (77 or 299 MB): use Wi-Fi. The browser may delete it if the phone runs low on storage; it then downloads again.
@@ -80,7 +82,7 @@ _Screenshots coming soon._
 - **The hearing person taps "Tap to speak"** and talks. Their words appear as big yellow captions on the user's half, with live text while they speak. The microphone listens for one sentence per tap, then turns off.
 - **The user types or taps a quick phrase.** It is spoken aloud and shown big on the other person's half.
 - **Each side has its own language.** The user's side follows the language switch at the top; the other person picks English or हिन्दी on their half, and their half's buttons and messages use that language.
-- **Translate messages:** when the two languages differ, each message can be translated automatically (on by default), with the original shown smaller underneath. Quick phrases use Saathi's own translations, so they work offline and without a server; other messages need the translation server, and say "Not translated" without it.
+- **Translate messages:** when the two languages differ, each message can be translated automatically (on by default), with the original shown smaller underneath. Quick phrases use Awaaz's own translations, so they work offline and without a server; other messages need the translation server, and say "Not translated" without it.
 - **History, Copy and Clear:** both halves show the whole conversation, newest at the bottom, with the newest message from the other person shown biggest. Copy gives the conversation as text with times; Clear wipes it.
 - **TalkBack:** each half is labelled, and new messages from the other person are announced in their language.
 - **Privacy:** the microphone turns off when you leave the tab. Like Listen, "Tap to speak" uses Chrome's speech service, so that speech is sent to Google.
@@ -90,9 +92,9 @@ _Screenshots coming soon._
 - **One button, either direction:** under the text in Talk and Read, "Translate to English" appears for Hindi text and "Translate to Hindi" for English text.
 - **Subtitles too:** in Video, all subtitle lines can be translated at once.
 - **Speak the translation:** in Talk, type in one language and speak the translation in the other, with the matching voice.
-- **Saathi's own server:** translation of other text uses AI4Bharat's open IndicTrans2 models on a self-hosted Saathi server, and needs the internet. If the server has been asleep, the app says "Waking up the translation server… (up to 1 minute)".
+- **Awaaz's own server:** translation of other text uses AI4Bharat's open IndicTrans2 models on a self-hosted Awaaz server, and needs the internet. If the server has been asleep, the app says "Waking up the translation server… (up to 1 minute)".
 - **On the live app, quick phrases only for now:** there is no always-on server yet (see [Deploy the translation server](#deploy-the-translation-server)), so the live app shows Translate only for quick phrases. The full translation runs from a local build for demos.
-- **Quick phrases translate instantly, even offline:** if the text is exactly one of the 12 quick phrases, Saathi uses its own human-checked translation and doesn't contact the server.
+- **Quick phrases translate instantly, even offline:** if the text is exactly one of the 12 quick phrases, Awaaz uses its own human-checked translation and doesn't contact the server.
 - **Optional:** Talk, Listen, Read and Video work exactly the same without it. If no server is set up, Translate only appears for quick phrases.
 
 ### Everywhere
@@ -104,21 +106,21 @@ _Screenshots coming soon._
 
 **Stays on your phone**
 - Everything you type in Talk and Conversation. It is never sent anywhere (unless you translate it, see below). Conversation messages are kept only on screen and are gone when you clear them or close the app.
-- **Photos in Read mode never leave your phone.** Text recognition (OCR) runs on the phone itself. Saathi does not upload or save your photos, and the photo and its text are gone when you close the app (unless you copy the text).
-- Talk's spoken voice: Saathi uses a voice installed on your phone. It falls back to an online voice only if no installed voice exists for that language (this can happen in desktop Chrome, and on some Android phones for Hindi). If the browser reports no matching voice at all, Saathi asks the phone to speak in Hindi or English and the phone picks its own voice.
+- **Photos in Read mode never leave your phone.** Text recognition (OCR) runs on the phone itself. Awaaz does not upload or save your photos, and the photo and its text are gone when you close the app (unless you copy the text).
+- Talk's spoken voice: Awaaz uses a voice installed on your phone. It falls back to an online voice only if no installed voice exists for that language (this can happen in desktop Chrome, and on some Android phones for Hindi). If the browser reports no matching voice at all, Awaaz asks the phone to speak in Hindi or English and the phone picks its own voice.
 - Your settings (language, last mode, caption size, reading speed, auto-read), saved in the browser's local storage.
 - Read mode's engine and language files, stored in the browser's cache after the first download so Read works offline.
-- **Videos in Video mode never leave your device.** Their sound is turned into subtitles on the device itself. Saathi does not upload or save your videos or their subtitles; they are gone when you close the app (unless you copy or download the subtitles).
+- **Videos in Video mode never leave your device.** Their sound is turned into subtitles on the device itself. Awaaz does not upload or save your videos or their subtitles; they are gone when you close the app (unless you copy or download the subtitles).
 - Video mode's speech model, stored in the browser's cache after it is downloaded once (see below) so Video works offline.
-- Captions are kept only on screen while the app is open; Saathi does not save them. Copy puts them on your clipboard only when you tap it.
+- Captions are kept only on screen while the app is open; Awaaz does not save them. Copy puts them on your clipboard only when you tap it.
 
 **Leaves your phone**
-- **Text you choose to translate:** only when you tap a Translate button, that text (nothing else) is sent to Saathi's own translation server. The live app has no server set up yet, so today nothing is sent: only quick phrases are translated, on the phone. It is translated in memory and **never stored or logged**. Not even the request lines are logged. Photos are never sent, only the text you translate.
-- **Listen mode audio:** while Listen is on (the red "Stop listening" button is showing), Chrome sends your microphone audio to Google's speech service and gets text back. This is covered by Google's privacy policy, not Saathi's. Listening stops when you press Stop or switch to another tab. Conversation's "Tap to speak" works the same way, for one sentence per tap.
+- **Text you choose to translate:** only when you tap a Translate button, that text (nothing else) is sent to Awaaz's own translation server. The live app has no server set up yet, so today nothing is sent: only quick phrases are translated, on the phone. It is translated in memory and **never stored or logged**. Not even the request lines are logged. Photos are never sent, only the text you translate.
+- **Listen mode audio:** while Listen is on (the red "Stop listening" button is showing), Chrome sends your microphone audio to Google's speech service and gets text back. This is covered by Google's privacy policy, not Awaaz's. Listening stops when you press Stop or switch to another tab. Conversation's "Tap to speak" works the same way, for one sentence per tap.
 - **Video mode's speech model (downloaded once):** the first time you make subtitles with a model, the browser downloads it (77 or 299 MB) from Hugging Face's public servers (huggingface.co and its download network). Like any download, Hugging Face sees standard request details such as your IP address. **Nothing about your video is sent**: not the file, its sound, its name or its subtitles.
 - **Loading the app:** the app (and, once, Read mode's reading files) is hosted on Vercel, which, like any web host, sees standard request details (such as IP address) when the app's files are downloaded. After the first visit the installed app loads from your phone.
 
-**Saathi itself has** no accounts, no analytics, no ads and no cookies. Its only server is the translation server, which keeps nothing. All fonts and icons are bundled, so apart from the one-time model download for Video mode, the app makes no third-party requests.
+**Awaaz itself has** no accounts, no analytics, no ads and no cookies. Its only server is the translation server, which keeps nothing. All fonts and icons are bundled, so apart from the one-time model download for Video mode, the app makes no third-party requests.
 
 ## Tech stack
 
@@ -126,7 +128,7 @@ _Screenshots coming soon._
 - **PWA:** vite-plugin-pwa (service worker and manifest)
 - **Speech:** Web Speech API: speech synthesis for Talk (on-device voices) and speech recognition for Listen (Chrome's built-in service on Google's servers, free, needs internet)
 - **OCR:** Tesseract.js 7 with the "fast" English and Hindi models from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast), all self-hosted. They're loaded only when Read opens and cached by the service worker at runtime.
-- **Video subtitles:** [Transformers.js](https://github.com/huggingface/transformers.js) 4 running OpenAI Whisper in a Web Worker, on WebGPU when available, else WebAssembly. Models: `onnx-community/whisper-base` (8-bit) and `onnx-community/whisper-small` (4-bit), revisions pinned, downloaded once from Hugging Face's CDN and cached by Transformers.js. The ONNX runtime is served from Saathi's own site, not a CDN. The app sends cross-origin isolation headers (`vercel.json`) so WebAssembly can use several CPU cores (about 3× faster)
+- **Video subtitles:** [Transformers.js](https://github.com/huggingface/transformers.js) 4 running OpenAI Whisper in a Web Worker, on WebGPU when available, else WebAssembly. Models: `onnx-community/whisper-base` (8-bit) and `onnx-community/whisper-small` (4-bit), revisions pinned, downloaded once from Hugging Face's CDN and cached by Transformers.js. The ONNX runtime is served from Awaaz's own site, not a CDN. The app sends cross-origin isolation headers (`vercel.json`) so WebAssembly can use several CPU cores (about 3× faster)
 - **Font:** Noto Sans Devanagari (bundled, so Hindi works offline)
 - **Translation:** [IndicTrans2](https://github.com/AI4Bharat/IndicTrans2) distilled 200M models (MIT) with IndicTransToolkit, served by a FastAPI app (`server/`), CPU only. It runs locally for demos (`server/run-local.sh` + Cloudflare Tunnel), and the Dockerfile is ready for a Hugging Face Space or a VM
 - **Hosting:** Vercel (app). The translation server is self-hosted (see below)
