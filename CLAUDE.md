@@ -1,6 +1,8 @@
-# Saathi
+# Awaaz · आवाज़
 
 Accessibility PWA for blind, deaf and mute users in India.
+
+Formerly called Saathi. Only the display name changed (`appName` in en.js/hi.js, `index.html` title, PWA manifest, README). Keep the old internal names: the repo and Vercel URL, `localStorage` keys `saathi.*` (renaming them would reset users' settings) and the `saathi-ocr` cache. In Hindi sentences call the app "आवाज़ ऐप", since आवाज़ also means "voice".
 
 ## Stack
 - Frontend: React + Vite + Tailwind CSS (v4, via `@tailwindcss/vite`), installable PWA (`vite-plugin-pwa`)
@@ -8,7 +10,7 @@ Accessibility PWA for blind, deaf and mute users in India.
 - Backend (`server/`): FastAPI + IndicTrans2 distilled 200M (en→indic, indic→en; MIT, gated, pinned revisions) + IndicTransToolkit, CPU only. Runs locally for demos (`server/run-local.sh`, port 8000, optional Cloudflare quick tunnel); Docker Spaces need HF PRO, so no hosted server yet and `VITE_TRANSLATE_URL` is **not** set on Vercel (live app translates quick phrases only). Later: faster-whisper (speech-to-text)
 
 ## Modes
-- **Talk** (built): type text, speak it aloud, 12 quick phrases, "Show big" full-screen text. Hidden **Voice check** (`src/components/VoiceCheck.jsx`): long-press the Talk heading to list the voices the browser reports and which one Saathi picks per language, with a test button each.
+- **Talk** (built): type text, speak it aloud, 12 quick phrases, "Show big" full-screen text. Hidden **Voice check** (`src/components/VoiceCheck.jsx`): long-press the Talk heading to list the voices the browser reports and which one the app picks per language, with a test button each.
 - **Listen** (built): live captions with Web Speech recognition (continuous + interim, auto-restart after Chrome's silence timeout, size slider, Clear/Copy). Needs internet in Chrome.
 - **Read** (built): photo → on-device OCR (Tesseract.js, `eng+hin`, LSTM, fast models) → large editable text → speech. Auto-read on by default, speed slider. Quality gate: mean confidence < 30, or `src/lib/ocrQuality.js` judges it gibberish (per-word confidence < 50 ignored; unclear if more than half of all words were ignored or more than half of the rest fail word checks) → hide the guess and say "Could not read clearly"; mean 30–60 → warn, then read. The displayed text always keeps every word (never silently drop words from medicine labels). Medicine safety note always shown.
   - Tesseract is lazy-loaded (`import('tesseract.js')`) when the Read tab first opens. Worker, cores and models are self-hosted under `/tesseract/` and **not precached**: Workbox `globIgnores` + a `CacheFirst` runtime cache (`saathi-ocr`), so the install stays light and Read works offline after first use.
