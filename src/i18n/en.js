@@ -4,7 +4,7 @@ export default {
   languageChanged: 'English selected',
   languageSwitchLabel: 'Language',
 
-  appName: 'Saathi',
+  appName: 'Awaaz',
   tagline: 'Your accessibility companion',
 
   // Mode tabs under the header. {mode} is filled in with the tab name.
@@ -53,7 +53,7 @@ export default {
     captionsLabel: 'Captions',
     empty: 'Tap “{start}”. What people say will appear here.',
     sizeLabel: 'Caption size',
-    unsupported: 'Live captions do not work in this browser. Please open Saathi in Google Chrome.',
+    unsupported: 'Live captions do not work in this browser. Please open Awaaz in Google Chrome.',
     micDenied:
       'Microphone access is blocked. In Chrome, tap the lock icon next to the web address, allow Microphone, then tap “{start}” again.',
     noMic: 'No microphone found on this device.',
@@ -92,7 +92,7 @@ export default {
     off: 'Off',
   },
 
-  // Translation (Talk and Read). Needs the internet; uses Saathi's own server. {max} is a number.
+  // Translation (Talk and Read). Needs the internet; uses Awaaz's own server. {max} is a number.
   translate: {
     to: { en: 'Translate to English', hi: 'Translate to Hindi' },
     resultLabel: { en: 'English translation', hi: 'Hindi translation' },
@@ -119,7 +119,7 @@ export default {
     fastNote: 'About {size} MB. English only.',
     accurate: 'Accurate',
     accurateNote: 'About {size} MB. Slower. Needed for Hindi.',
-    hindiNeedsAccurate: 'For Hindi, Saathi uses Accurate, because Fast cannot write Hindi correctly.',
+    hindiNeedsAccurate: 'For Hindi, Awaaz uses Accurate, because Fast cannot write Hindi correctly.',
     downloaded: 'Downloaded. Works without the internet.',
     notDownloaded: 'Downloads once from Hugging Face, then works without the internet.',
     language: 'Language of the speech: {language}. Change it with the language switch at the top.',
@@ -222,7 +222,7 @@ export default {
     heading: 'Voice check',
     openHint: 'Voice check opened. It lists the voices this phone reports.',
     count: '{n} voices reported by this browser',
-    none: 'This browser reports no voices yet. Saathi will still ask the phone to speak in Hindi or English.',
+    none: 'This browser reports no voices yet. Awaaz will still ask the phone to speak in Hindi or English.',
     chosen: '{language} voice:',
     noneChosen: 'none found, the phone’s default voice for {code} will be used',
     languages: { en: 'English', hi: 'Hindi' },

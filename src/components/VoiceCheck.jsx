@@ -4,7 +4,7 @@ import { VOICE_LANGS, liveVoices, loadVoices, pickVoice, speak, watchVoices } fr
 
 const btn = 'min-h-12 rounded-xl border-2 border-white bg-black px-3 text-lg font-bold text-white'
 
-// Hidden diagnostics (long-press the Talk heading): the voices the browser reports, and which one Saathi
+// Hidden diagnostics (long-press the Talk heading): the voices the browser reports, and which one the app
 // would use for each language. Voice names and tags come from the browser, so they get lang="en".
 export default function VoiceCheck({ onClose }) {
   const { t, announce } = useI18n()

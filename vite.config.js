@@ -41,8 +41,8 @@ export default defineConfig({
         ],
       },
       manifest: {
-        name: 'Saathi साथी',
-        short_name: 'Saathi',
+        name: 'Awaaz आवाज़',
+        short_name: 'Awaaz',
         description: 'Accessibility companion for blind, deaf and mute users',
         theme_color: '#000000',
         background_color: '#000000',
