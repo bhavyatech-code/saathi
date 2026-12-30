@@ -6,6 +6,7 @@ import TalkMode from './modes/TalkMode'
 import ListenMode from './modes/ListenMode'
 import ReadMode from './modes/ReadMode'
 import ConversationMode from './modes/ConversationMode'
+import SignMode from './modes/SignMode'
 
 // Video mode (and Whisper with it) is only loaded the first time its tab opens.
 const VideoMode = lazy(() => import('./modes/VideoMode'))
@@ -63,6 +64,9 @@ export default function App() {
         </div>
         <div role="tabpanel" id="panel-conversation" aria-labelledby="tab-conversation" hidden={mode !== 'conversation'}>
           <ConversationMode active={mode === 'conversation'} />
+        </div>
+        <div role="tabpanel" id="panel-sign" aria-labelledby="tab-sign" hidden={mode !== 'sign'}>
+          <SignMode active={mode === 'sign'} />
         </div>
       </main>
     </div>

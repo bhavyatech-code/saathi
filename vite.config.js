@@ -27,6 +27,8 @@ export default defineConfig({
         // Video mode's Whisper files are not precached either (globPatterns skips .wasm and .mjs): the ONNX
         // runtime (~27 MB) and the speech model (77 or 249 MB, from Hugging Face) are cached by
         // Transformers.js itself the first time Video makes subtitles.
+        // Sign mode's clips (~13 MB in all, about 50 KB each, public/signs/) are not precached either (globPatterns skips .mp4):
+        // each one is cached the first time it's shown, so signs used once keep working offline.
         globIgnores: ['tesseract/**'],
         runtimeCaching: [
           {
@@ -35,6 +37,15 @@ export default defineConfig({
             options: {
               cacheName: 'saathi-ocr',
               expiration: { maxEntries: 10 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/signs/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'awaaz-signs',
+              expiration: { maxEntries: 400 },
               cacheableResponse: { statuses: [200] },
             },
           },

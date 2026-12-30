@@ -8,7 +8,7 @@ A free, bilingual (Hindi + English) accessibility app that helps blind, deaf and
 
 ## Live demo
 
-**https://saathi-nine-sigma.vercel.app**: open it in Chrome on Android and choose **Install app** to add it to your home screen. Talk works offline after the first visit, and Read and Video work offline after their first use. Listen and Conversation's "Tap to speak" need the internet and Google Chrome (see [Listen mode: limits](#listen-mode-limits)).
+**https://saathi-nine-sigma.vercel.app**: open it in Chrome on Android and choose **Install app** to add it to your home screen. Talk works offline after the first visit, and Read, Video and Sign work offline after their first use. Listen and Conversation's "Tap to speak" need the internet and Google Chrome (see [Listen mode: limits](#listen-mode-limits)).
 
 <img src="docs/qr.png" alt="QR code that opens https://saathi-nine-sigma.vercel.app" width="200">
 
@@ -16,7 +16,7 @@ Scan with your phone camera to open the app.
 
 ## Features so far
 
-Five modes, switched with the **Talk | Listen | Read | Video | Conversation** tabs under the header. The app remembers the last one used.
+Six modes, switched with the **Talk | Listen | Read | Video | Conversation | Sign** tabs under the header. The app remembers the last one used.
 
 <!-- Screenshot placeholder: add docs/screenshots/talk-hi.png and docs/screenshots/listen-hi.png, then replace this comment with:
 <img src="docs/screenshots/talk-hi.png" alt="Talk mode in Hindi" width="300"> <img src="docs/screenshots/listen-hi.png" alt="Listen mode showing live Hindi captions" width="300">
@@ -87,6 +87,24 @@ _Screenshots coming soon._
 - **TalkBack:** each half is labelled, and new messages from the other person are announced in their language.
 - **Privacy:** the microphone turns off when you leave the tab. Like Listen, "Tap to speak" uses Chrome's speech service, so that speech is sent to Google.
 
+### Sign: see words in Indian Sign Language
+
+For hearing people who don't know sign language, and for anyone learning it.
+
+- **Type or speak a sentence** in Hindi or English and tap **Show signs**. Each word that has a sign plays as a short video of a Deaf signer, big, with the word underneath, one after another.
+- **Words without a sign** are shown as text, marked "no sign". The screen says how many of your words have a sign.
+- **Controls:** Play all, Pause, Previous, Next, Replay and Slow (half speed). A single sign repeats until you move on.
+- **All signs:** a list of every sign by group (greetings, family, places, time, colours and more). Tap one to see it.
+- **261 everyday signs** from the INCLUDE dataset, performed by Deaf students of St. Louis School for the Deaf, Chennai (AI4Bharat, IIT Madras; CC BY 4.0). Details in `public/signs/SOURCE.md`.
+- **Offline after first use:** each clip (about 50 KB; 13 MB for all 261) is saved the first time it's shown.
+
+**Limits, said plainly:**
+
+- **Word by word, not a translation.** Indian Sign Language has its own word order and grammar, and signers also use facial expression. Awaaz shows single-word signs in your sentence's order.
+- **Small vocabulary and no finger-spelling.** There are 261 signs and no alphabet, so names and other words without a sign can't be signed. Food and drink, numbers and many verbs are missing.
+- **Words with two meanings are skipped** when they need different signs (for example "कल", which means both yesterday and tomorrow, or "fall"), so a wrong sign is never shown.
+- **The Hindi words are Awaaz's own.** INCLUDE labels its signs in English; the Hindi words that point to them were written for Awaaz.
+
 ### Translate: Hindi ↔ English (in Talk, Read, Video and Conversation)
 
 - **One button, either direction:** under the text in Talk and Read, "Translate to English" appears for Hindi text and "Translate to Hindi" for English text.
@@ -105,7 +123,7 @@ _Screenshots coming soon._
 ## Privacy
 
 **Stays on your phone**
-- Everything you type in Talk and Conversation. It is never sent anywhere (unless you translate it, see below). Conversation messages are kept only on screen and are gone when you clear them or close the app.
+- Everything you type in Talk, Conversation and Sign. It is never sent anywhere (unless you translate it, see below). Conversation messages are kept only on screen and are gone when you clear them or close the app.
 - **Photos in Read mode never leave your phone.** Text recognition (OCR) runs on the phone itself. Awaaz does not upload or save your photos, and the photo and its text are gone when you close the app (unless you copy the text).
 - Talk's spoken voice: Awaaz uses a voice installed on your phone. It falls back to an online voice only if no installed voice exists for that language (this can happen in desktop Chrome, and on some Android phones for Hindi). If the browser reports no matching voice at all, Awaaz asks the phone to speak in Hindi or English and the phone picks its own voice.
 - Your settings (language, last mode, caption size, reading speed, auto-read), saved in the browser's local storage.
@@ -116,7 +134,7 @@ _Screenshots coming soon._
 
 **Leaves your phone**
 - **Text you choose to translate:** only when you tap a Translate button, that text (nothing else) is sent to Awaaz's own translation server. The live app has no server set up yet, so today nothing is sent: only quick phrases are translated, on the phone. It is translated in memory and **never stored or logged**. Not even the request lines are logged. Photos are never sent, only the text you translate.
-- **Listen mode audio:** while Listen is on (the red "Stop listening" button is showing), Chrome sends your microphone audio to Google's speech service and gets text back. This is covered by Google's privacy policy, not Awaaz's. Listening stops when you press Stop or switch to another tab. Conversation's "Tap to speak" works the same way, for one sentence per tap.
+- **Listen mode audio:** while Listen is on (the red "Stop listening" button is showing), Chrome sends your microphone audio to Google's speech service and gets text back. This is covered by Google's privacy policy, not Awaaz's. Listening stops when you press Stop or switch to another tab. Conversation's "Tap to speak" and Sign's Speak button work the same way, for one sentence per tap.
 - **Video mode's speech model (downloaded once):** the first time you make subtitles with a model, the browser downloads it (77 or 299 MB) from Hugging Face's public servers (huggingface.co and its download network). Like any download, Hugging Face sees standard request details such as your IP address. **Nothing about your video is sent**: not the file, its sound, its name or its subtitles.
 - **Loading the app:** the app (and, once, Read mode's reading files) is hosted on Vercel, which, like any web host, sees standard request details (such as IP address) when the app's files are downloaded. After the first visit the installed app loads from your phone.
 
@@ -129,6 +147,7 @@ _Screenshots coming soon._
 - **Speech:** Web Speech API: speech synthesis for Talk (on-device voices) and speech recognition for Listen (Chrome's built-in service on Google's servers, free, needs internet)
 - **OCR:** Tesseract.js 7 with the "fast" English and Hindi models from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast), all self-hosted. They're loaded only when Read opens and cached by the service worker at runtime.
 - **Video subtitles:** [Transformers.js](https://github.com/huggingface/transformers.js) 4 running OpenAI Whisper in a Web Worker, on WebGPU when available, else WebAssembly. Models: `onnx-community/whisper-base` (8-bit) and `onnx-community/whisper-small` (4-bit), revisions pinned, downloaded once from Hugging Face's CDN and cached by Transformers.js. The ONNX runtime is served from Awaaz's own site, not a CDN. The app sends cross-origin isolation headers (`vercel.json`) so WebAssembly can use several CPU cores (about 3× faster)
+- **Sign clips:** 261 single-word ISL signs from [INCLUDE](https://zenodo.org/records/4010759) (CC BY 4.0), trimmed, cropped and shrunk with ffmpeg, served from Awaaz's own site and cached by the service worker on first use
 - **Font:** Noto Sans Devanagari (bundled, so Hindi works offline)
 - **Translation:** [IndicTrans2](https://github.com/AI4Bharat/IndicTrans2) distilled 200M models (MIT) with IndicTransToolkit, served by a FastAPI app (`server/`), CPU only. It runs locally for demos (`server/run-local.sh` + Cloudflare Tunnel), and the Dockerfile is ready for a Hugging Face Space or a VM
 - **Hosting:** Vercel (app). The translation server is self-hosted (see below)
@@ -214,3 +233,4 @@ The `server/Dockerfile` builds a self-contained image (port 7860, models baked i
 - [x] **Translation:** Hindi ↔ English with IndicTrans2. _Done; more Indian languages later._
 - [x] **Video subtitles:** Hindi or English subtitles for videos, made on the device. _Done._
 - [x] **Conversation mode:** a split screen where a deaf or mute user types and a hearing person speaks, each seeing the other's words. _Done._
+- [x] **Sign mode:** type or speak, see the words in Indian Sign Language. _Done, with 261 signs; more signs and finger-spelling need an openly licensed source._

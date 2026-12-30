@@ -1,9 +1,9 @@
 import { useRef } from 'react'
 import { fmt, useI18n } from '../i18n'
 
-export const MODES = ['talk', 'listen', 'read', 'video', 'conversation']
+export const MODES = ['talk', 'listen', 'read', 'video', 'conversation', 'sign']
 
-// "Talk | Listen | Read | Video | Conversation" tabs (ARIA tabs pattern). TalkBack reads "Listen, tab, 2 of 5, selected";
+// "Talk | Listen | Read | Video | Conversation | Sign" tabs (ARIA tabs pattern). TalkBack reads "Listen, tab, 2 of 6, selected";
 // arrow keys, Home and End move between tabs for keyboard and switch users.
 export default function ModeTabs({ mode, onChange }) {
   const { t, announce } = useI18n()
