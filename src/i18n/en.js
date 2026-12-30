@@ -162,8 +162,8 @@ export default {
     downloadedSrt: 'Subtitle file saved',
   },
 
-  // Conversation mode: one phone between the user (bottom) and a hearing person (top half, turned
-  // to face them). Strings under `them…` are shown on the top half in that person's language.
+  // Conversation mode: one phone between the user (bottom) and a hearing person (top
+  // half). Strings under `them…` are shown on the top half in that person's language.
   conversation: {
     heading: 'Conversation',
     mySide: 'Your side',
@@ -177,7 +177,7 @@ export default {
     you: 'You',
     otherPerson: 'Other person',
     historyLabel: 'Conversation so far',
-    empty: 'Turn the top of the phone towards the other person. Type below, or ask them to tap “{speak}”.',
+    empty: 'Hold the phone so you can both see it. Type below, or ask them to press “{speak}”.',
     inputLabel: 'Type your message',
     placeholder: 'Type here…',
     send: 'Speak',

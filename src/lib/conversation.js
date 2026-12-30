@@ -1,7 +1,7 @@
 // Conversation mode's message logic: pure functions, unit-tested.
 //
 // Two people share one phone. "me" is the Saathi user (deaf or mute, bottom half, language from
-// the header switch); "them" is the hearing person (top half, rotated, with their own language).
+// the header switch); "them" is the hearing person (top half, with their own language).
 // A message is shown to each side in that side's language: the original if it's already in that
 // language, else its translation once there is one, else the original marked "not translated".
 

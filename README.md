@@ -78,7 +78,7 @@ _Screenshots coming soon._
 
 ### Conversation: one phone between two people
 
-- **Split screen across a table:** the top half is turned upside down to face the other person, and the bottom half is the user's.
+- **Split screen:** the top half is for the other person and the bottom half is the user's, both the same way up, so two people can read one phone side by side.
 - **The hearing person taps "Tap to speak"** and talks. Their words appear as big yellow captions on the user's half, with live text while they speak. The microphone listens for one sentence per tap, then turns off.
 - **The user types or taps a quick phrase.** It is spoken aloud and shown big on the other person's half.
 - **Each side has its own language.** The user's side follows the language switch at the top; the other person picks English or हिन्दी on their half, and their half's buttons and messages use that language.

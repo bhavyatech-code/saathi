@@ -26,7 +26,7 @@ const save = (key, value) => {
 
 // One phone, two people. The bottom half is the user's (deaf or mute; language from the header
 // switch): type or tap a phrase, and it is spoken aloud and shown on the other half. The top half is
-// turned 180° to face a hearing person across a table, in their own language: they tap to speak and
+// for a hearing person beside them (same way up), in their own language: they tap to speak and
 // their words appear as large captions on the user's half. Messages can be translated between the two.
 export default function ConversationMode({ active }) {
   const { lang, t, announce } = useI18n()
@@ -236,12 +236,12 @@ export default function ConversationMode({ active }) {
     <section ref={rootRef} aria-labelledby="conversation-heading" className="flex h-dvh flex-col gap-3 py-1">
       <h2 id="conversation-heading" className="sr-only">{t.conversation.heading}</h2>
 
-      {/* Top half, turned to face the other person, in their language */}
+      {/* Top half: the other person, in their language */}
       <div
         role="region"
         aria-label={t.conversation.otherSide}
         lang={otherLang}
-        className="flex min-h-0 flex-[9] rotate-180 flex-col gap-2 rounded-2xl border-4 border-yellow-300 p-2"
+        className="flex min-h-0 flex-[9] flex-col gap-2 rounded-2xl border-4 border-yellow-300 p-2"
       >
         <History
           viewer="them"
